@@ -271,7 +271,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
       <div class="week-label"><h1 id="wTitle">Esta semana</h1><p id="wRange"></p></div>
       <button class="nav" id="next" aria-label="Semana siguiente">›</button>
     </div>
-    <div class="score"><b id="count">0</b><span>/ 6</span></div>
+    <div class="score"><b id="count">0</b><span id="countTotal">/ 5</span></div>
     <div class="segs" id="segs"></div>
     <p class="board-msg" id="msg"></p>
     <button class="today-btn" id="toToday" hidden>Volver a la semana actual</button>
@@ -296,7 +296,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     <div class="hist" id="hist"></div>
     <div class="stats">
       <div class="stat"><b id="total">0</b><span>sesiones en total</span></div>
-      <div class="stat"><b id="streak">0</b><span>semanas seguidas con 4 o más</span></div>
+      <div class="stat"><b id="streak">0</b><span id="streakLbl">semanas seguidas con 3 o más</span></div>
     </div>
   </section>
 
@@ -425,25 +425,25 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
 (function(){
   const DAYS = [
     {k:"lun", d:"Lun", sessions:[
-      {id:"torsoA", title:"Torso A", kind:"gym", meta:"15:30", ex:[["Press de banca","4 × 6–8"],["Remo con barra","4 × 8–10"],["Press militar con mancuernas","3 × 8–10"],["Jalón al pecho","3 × 10–12"],["Press inclinado con mancuernas","3 × 10–12"],["Curl de bíceps y tríceps en polea","2 × 12"]]},
+      {id:"pechoTri", title:"Pecho y tríceps", kind:"gym", meta:"15:30", ex:[["Press de banca","4 × 6–8"],["Press inclinado con mancuernas","3 × 8–10"],["Aperturas en máquina o polea","3 × 12–15"],["Fondos asistidos o press cerrado","3 × 8–10"],["Extensión de tríceps en polea","3 × 10–12"],["Extensión de tríceps sobre la cabeza","2 × 12"]]},
       {id:"futbol", title:"Fútbol 5", kind:"sport", meta:"20:00", ex:[["Colación 18:30–19:00","banana + yogur"],["Cena post partido","+ carbohidratos"]]}
     ]},
-    {k:"mar", d:"Mar", sessions:[
-      {id:"piernaA", title:"Pierna A", kind:"gym", meta:"15:30", ex:[["Sentadilla","4 × 6–8"],["Peso muerto rumano","3 × 8–10"],["Prensa","3 × 10–12"],["Curl femoral","3 × 12"],["Gemelos","3 × 15"],["Plancha","3 × 40 s"]]}
+    {k:"mar", d:"Mar", sessions:[], rest:"Libre."},
+    {k:"mie", d:"Mié", sessions:[
+      {id:"espaldaBi", title:"Espalda y bíceps", kind:"gym", meta:"15:30", ex:[["Dominadas asistidas o jalón al pecho","4 × 8–10"],["Remo con barra","4 × 8–10"],["Remo con mancuerna","3 × 10 por lado"],["Jalón agarre cerrado","3 × 10–12"],["Curl con barra","3 × 10"],["Curl martillo","2 × 12"]]}
     ]},
-    {k:"mie", d:"Mié", sessions:[], rest:"Descanso. Caminá un rato."},
     {k:"jue", d:"Jue", sessions:[
       {id:"padel", title:"Pádel", kind:"sport", meta:"16:00", ex:[["Hidratación","agua antes y después"]]}
     ]},
-    {k:"vie", d:"Vie", sessions:[
-      {id:"torsoB", title:"Torso B", kind:"gym", meta:"15:30", ex:[["Press inclinado con mancuernas","4 × 8–10"],["Dominadas asistidas o jalón cerrado","4 × 8–10"],["Press plano en máquina","3 × 10–12"],["Remo con mancuerna","3 × 10 por lado"],["Elevaciones laterales","3 × 15"],["Face pull","3 × 15"],["Curl martillo y extensión de tríceps","2 × 12"]]}
-    ]},
+    {k:"vie", d:"Vie", sessions:[], rest:"Libre."},
     {k:"sab", d:"Sáb", sessions:[
-      {id:"piernaB", title:"Pierna B", kind:"gym", meta:"15:30", ex:[["Hip thrust o peso muerto","4 × 6–8"],["Sentadilla búlgara","3 × 10 por pierna"],["Extensión de cuádriceps","3 × 12"],["Curl femoral","3 × 12"],["Gemelos","3 × 15"],["Crunch en polea o rueda","3 × 12"]]}
+      {id:"hombroPierna", title:"Hombros y piernas", kind:"gym", meta:"15:30", ex:[["Sentadilla","4 × 6–8"],["Peso muerto rumano","3 × 8–10"],["Prensa","3 × 10–12"],["Press militar con mancuernas","3 × 8–10"],["Elevaciones laterales","3 × 15"],["Face pull","3 × 15"],["Gemelos","3 × 15"]]}
     ]},
     {k:"dom", d:"Dom", sessions:[], rest:"Descanso. Ideal para cocinar la semana."}
   ];
   const IDS = DAYS.flatMap(d=>d.sessions.map(s=>s.id));
+  const TOTAL = IDS.length;
+  const STREAK_MIN = TOTAL-2;
   const MONTHS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 
   function mondayOf(date){ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()); const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd); return d; }
@@ -491,7 +491,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     let n=0;
     layoutFor(k).forEach((arr,i)=>{
       if(arr.length){ if(rest[i]) return; arr.forEach(s=>{ if(done[s.id]) n++; }); }
-      else if(i<6 && (flex[i]==="padel"||flex[i]==="futbol")) n++;
+      else if(i<6 && (flex[i]==="padel"||flex[i]==="futbol"||flex[i]==="gym")) n++;
     });
     return n;
   }
@@ -519,13 +519,16 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
 
   const $ = id=>document.getElementById(id);
   const segs = $("segs");
-  for(let i=0;i<6;i++){ const s=document.createElement("div"); s.className="seg"; segs.appendChild(s); }
+  for(let i=0;i<TOTAL;i++){ const s=document.createElement("div"); s.className="seg"; segs.appendChild(s); }
+  segs.style.gridTemplateColumns="repeat("+TOTAL+",1fr)";
+  $("countTotal").textContent="/ "+TOTAL; $("streakLbl").textContent="semanas seguidas con "+STREAK_MIN+" o más";
 
   function message(n){
     if(n===0) return "Semana nueva. Arrancá por la primera sesión.";
-    if(n<3) return "Buen comienzo, seguí sumando.";
-    if(n<5) return "Vas muy bien esta semana.";
-    if(n===5) return "Te falta una para la semana completa.";
+    if(n<Math.ceil(TOTAL/2)) return "Buen comienzo, seguí sumando.";
+    if(n<TOTAL-1) return "Vas muy bien esta semana.";
+    if(n===TOTAL-1) return "Te falta una para la semana completa.";
+    if(n>TOTAL) return "Semana completa y con sesión extra. Excelente.";
     return "Semana completa. Excelente trabajo.";
   }
 
@@ -566,7 +569,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
         const box=document.createElement("div"); box.className="choices";
         const p=document.createElement("p"); p.textContent = i===todayIdx ? "Día libre. ¿Qué hiciste hoy?" : "Día libre. ¿Qué hiciste?"; box.appendChild(p);
         const chips=document.createElement("div"); chips.className="chips";
-        [["descanso","Descanso"],["padel","Pádel"],["futbol","Fútbol"]].forEach(([v,l])=>{
+        [["descanso","Descanso"],["caminata","Caminata/bici"],["gym","Gimnasio"],["padel","Pádel"],["futbol","Fútbol"]].forEach(([v,l])=>{
           const on = FLX[i]===v;
           const c=document.createElement("button"); c.className="chip"+(on?" on":""); c.textContent=l;
           c.setAttribute("role","radio"); c.setAttribute("aria-checked", on?"true":"false");
@@ -574,6 +577,19 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
           chips.appendChild(c);
         });
         box.appendChild(chips);
+        if(FLX[i]==="gym"){
+          const gf = (w.gymFocus||{})[i];
+          const q=document.createElement("p"); q.textContent="¿Qué entrenaste?"; q.style.margin="10px 0 6px"; box.appendChild(q);
+          const fc=document.createElement("div"); fc.className="chips";
+          ["Pecho y tríceps","Espalda y bíceps","Hombros y piernas","Cuerpo completo","Cardio"].forEach(l=>{
+            const on = gf===l;
+            const c=document.createElement("button"); c.className="chip"+(on?" on":""); c.textContent=l;
+            c.setAttribute("role","radio"); c.setAttribute("aria-checked", on?"true":"false");
+            c.addEventListener("click",()=>{ const wk=week(k); if(!wk.gymFocus) wk.gymFocus={}; if(wk.gymFocus[i]===l) delete wk.gymFocus[i]; else wk.gymFocus[i]=l; save(); render(); });
+            fc.appendChild(c);
+          });
+          box.appendChild(fc);
+        }
         slots.appendChild(box);
       } else if(!daySessions.length){
         const r=document.createElement("div"); r.className="rest"; r.textContent=day.rest || "Descanso."; slots.appendChild(r);
@@ -649,9 +665,9 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     for(let i=7;i>=0;i--){
       const m = addDays(BASE,-7*i); const kk=key(m); const c=countOf(kk);
       if(m < START){ hist.appendChild(document.createElement("div")); continue; }
-      const b=document.createElement("button"); b.className="bar"+(c>=6?" full":"")+(kk===k?" cur":"");
-      b.setAttribute("aria-label","Semana del "+fmt(m)+": "+c+" de 6");
-      const bar=document.createElement("i"); bar.style.height = Math.max(4,(c/6)*72)+"px";
+      const b=document.createElement("button"); b.className="bar"+(c>=TOTAL?" full":"")+(kk===k?" cur":"");
+      b.setAttribute("aria-label","Semana del "+fmt(m)+": "+c+" de "+TOTAL);
+      const bar=document.createElement("i"); bar.style.height = Math.max(4,(Math.min(c,TOTAL)/TOTAL)*72)+"px";
       const lab=document.createElement("small"); lab.textContent = m.getDate()+"/"+(m.getMonth()+1);
       b.append(bar,lab);
       b.addEventListener("click",()=>{ viewMonday=m; render(); });
@@ -660,8 +676,8 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     let total=0; Object.keys(state.weeks).forEach(kk=>total+=countOf(kk));
     $("total").textContent = total;
     let streak=0; let m=new Date(thisMonday);
-    if(countOf(key(m))<4) m=addDays(m,-7);
-    while(countOf(key(m))>=4){ streak++; m=addDays(m,-7); }
+    if(countOf(key(m))<STREAK_MIN) m=addDays(m,-7);
+    while(countOf(key(m))>=STREAK_MIN){ streak++; m=addDays(m,-7); }
     $("streak").textContent = streak;
   }
 
