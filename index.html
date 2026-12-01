@@ -107,6 +107,17 @@ textarea:focus-visible,button:focus-visible{outline:2px solid var(--court);outli
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
 
 /* Pestañas */
+button.opt.other{grid-column:1/-1}
+.meal-h .editopt{margin-left:auto}
+.otherbox{margin-top:8px}
+.otherbox input,.editbox textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px/1.4 "Barlow",system-ui,sans-serif;padding:8px 10px}
+.otherbox input:focus,.editbox textarea:focus{outline:none;border-color:var(--court)}
+.editbox{margin-top:10px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.editbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.editbox textarea{resize:vertical}
+.editrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn-s{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px "Barlow",sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn-s.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .wp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
 .wpd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;opacity:.85}
 .wpd.today{opacity:1;font-weight:700}
@@ -713,16 +724,50 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
       strip.appendChild(b);
     });
     const prev = addDays(date,-1);
+    const mt = w.mealTxt || {};
     MEALS.forEach(m=>{
       const cur = ml[mDay+"-"+m];
-      document.querySelectorAll('button.opt[data-meal="'+m+'"]').forEach(b=>{ const on = b.dataset.opt===cur; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on?"true":"false"); });
+      document.querySelectorAll('button.opt[data-meal="'+m+'"]').forEach(b=>{
+        const on = b.dataset.opt===cur; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on?"true":"false");
+        if(b.dataset.opt!=="C"){ const sp=b.querySelector(".otxt"); if(sp) sp.textContent=optText(m,b.dataset.opt); }
+      });
+      const ob=document.querySelector('[data-other="'+m+'"]');
+      if(ob){ ob.hidden = cur!=="C"; const oi=ob.querySelector("input"); if(document.activeElement!==oi) oi.value = mt[mDay+"-"+m] || ""; }
+      const ed=document.querySelector('[data-edit="'+m+'"]'); if(ed) ed.hidden = !editingMeal[m];
       const y = mealOf(prev, m);
       const el = document.querySelector('[data-yest="'+m+'"]');
       if(!y){ el.textContent = ""; el.classList.remove("warn"); }
+      else if(y==="C"){ const t=mealTxtOf(prev,m); el.textContent = t ? "El día anterior comiste: "+t+"." : "El día anterior comiste otra cosa."; el.classList.remove("warn"); }
       else if(cur && cur===y){ el.textContent = "Es la misma opción que el día anterior."; el.classList.add("warn"); }
       else { el.textContent = "El día anterior elegiste la opción "+y+"."; el.classList.remove("warn"); }
     });
   }
+  // Opciones de comida editables y "otra comida"
+  const OPT_DEFAULT = {};
+  const editingMeal = {};
+  document.querySelectorAll("button.opt").forEach(b=>{
+    const em=b.querySelector("em"); const txt=b.textContent.slice(em.textContent.length).trim();
+    OPT_DEFAULT[b.dataset.meal+"-"+b.dataset.opt]=txt;
+    [...b.childNodes].forEach(n=>{ if(n.nodeType===3) n.remove(); });
+    const sp=document.createElement("span"); sp.className="otxt"; sp.textContent=txt; b.appendChild(sp);
+  });
+  function optText(m,o){ return OPT_DEFAULT[m+"-"+o] || ""; }
+  function mealTxtOf(date, meal){
+    const w=state.weeks[key(mondayOf(date))]; const idx=(date.getDay()+6)%7;
+    return w && w.mealTxt ? w.mealTxt[idx+"-"+meal] : undefined;
+  }
+  document.querySelectorAll(".meal").forEach(mb=>{
+    const first=mb.querySelector("button.opt"); if(!first) return;
+    const m=first.dataset.meal; const opts=mb.querySelector(".opts");
+    const c=document.createElement("button"); c.className="opt other"; c.dataset.meal=m; c.dataset.opt="C";
+    const ce=document.createElement("em"); ce.textContent="Otra comida";
+    const cs=document.createElement("span"); cs.className="otxt"; cs.textContent="Comí algo distinto";
+    c.append(ce,cs); opts.appendChild(c);
+    const ob=document.createElement("div"); ob.className="otherbox"; ob.dataset.other=m; ob.hidden=true;
+    const oi=document.createElement("input"); oi.type="text"; oi.placeholder="¿Qué comiste?"; oi.setAttribute("aria-label","Qué comiste en "+m);
+    oi.addEventListener("input",()=>{ const wk=week(key(viewMonday)); if(!wk.mealTxt) wk.mealTxt={}; const id=mDay+"-"+m; if(oi.value.trim()) wk.mealTxt[id]=oi.value; else delete wk.mealTxt[id]; save(); });
+    ob.appendChild(oi); opts.after(ob);
+  });
   document.querySelectorAll("button.opt").forEach(b=>b.addEventListener("click",()=>{
     const wk = week(key(viewMonday)); if(!wk.meals) wk.meals={};
     const id = mDay+"-"+b.dataset.meal;
@@ -974,7 +1019,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
   $("next").addEventListener("click",()=>{ viewMonday=addDays(viewMonday,7); render(); });
   $("toToday").addEventListener("click",()=>{ viewMonday=new Date(BASE); render(); });
 
-  function exportPayload(){ return JSON.stringify({app:"mi-semana-entreno",version:1,exportado:new Date().toISOString(),inicio:key(START),datos:{weeks:state.weeks,medidas:state.medidas||[]}}); }
+  function exportPayload(){ return JSON.stringify({app:"mi-semana-entreno",version:1,exportado:new Date().toISOString(),inicio:key(START),datos:{weeks:state.weeks,medidas:state.medidas||[],mealOpts:state.mealOpts||{}}}); }
   function fname(){ return "entreno-"+key(new Date())+".json"; }
   $("bExport").addEventListener("click", async ()=>{
     const txt=exportPayload(), name=fname(), msg=$("bMsg");
@@ -1006,7 +1051,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
         const j=JSON.parse(r.result); const d=j.datos||j;
         if(!d.weeks || typeof d.weeks!=="object") throw 0;
         if(!confirm("Esto reemplaza los datos de este celular por los del archivo. \u00bfContinuar?")){ e.target.value=""; return; }
-        state={weeks:d.weeks, medidas:Array.isArray(d.medidas)?d.medidas:[]};
+        state={weeks:d.weeks, medidas:Array.isArray(d.medidas)?d.medidas:[], mealOpts:(d.mealOpts&&typeof d.mealOpts==="object")?d.mealOpts:{}};
         save(); render(); msg.textContent="Datos importados.";
       }catch(_){ msg.textContent="El archivo no tiene el formato de esta app."; }
       e.target.value="";
