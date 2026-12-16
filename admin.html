@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel del entrenador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EEF2; --surface:#FFFFFF; --ink:#16202B; --muted:#5E6B78; --line:#D3DBE2;
+  --court:#1F4FD8; --court-soft:#DCE5FC; --pitch:#1E8A5A; --pitch-soft:#D5EFE2; --rest:#EEF1F4;
+  --bad:#C0392B; --bad-soft:#F8E1DE;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0F151C; --surface:#18212B; --ink:#E8EEF3; --muted:#93A1AE; --line:#2A3542;
+    --court:#7C9BF5; --court-soft:#1E2B4D; --pitch:#4FC48E; --pitch-soft:#173426; --rest:#141C24;
+    --bad:#F08070; --bad-soft:#3A1E1B;
+    color-scheme: dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{max-width:820px;margin:0 auto;padding:20px 16px 120px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.board{background:var(--ink);color:var(--bg);border-radius:20px;padding:18px 20px}
+.board h1{margin:0;font-size:28px;line-height:1.1}
+.board p{margin:4px 0 0;font-size:14px;opacity:.75}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 0}
+.tab{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:700 18px "Barlow Condensed","Arial Narrow",sans-serif;padding:9px 0;border-radius:12px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 8px;font-size:21px}
+h3{margin:14px 0 6px;font-size:18px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.sum-empty{font-size:14px;color:var(--muted);margin:0}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.in{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px/1.4 "Barlow",system-ui,sans-serif;padding:7px 9px}
+textarea.in{resize:vertical;min-height:38px}
+.in:focus{outline:none;border-color:var(--court)}
+.in.bad{border-color:var(--bad)}
+.in:disabled{opacity:.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row > .grow{flex:1 1 200px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.btn-s{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px "Barlow",sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn-s:hover{background:var(--rest)}
+.btn-s.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-s.danger{color:var(--bad)}
+.btn-s:disabled{opacity:.5;cursor:default}
+.ico{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;display:inline-grid;place-items:center}
+.ico:hover{background:var(--rest);color:var(--ink)}
+.ico.x:hover{color:var(--bad)}
+.ico:disabled{opacity:.35;cursor:default}
+.tools{display:flex;gap:4px;flex:none}
+.add{appearance:none;margin-top:8px;border:1.5px dashed var(--line);background:transparent;color:var(--court);font:600 14px "Barlow",sans-serif;padding:7px 12px;border-radius:10px;cursor:pointer}
+.add:hover{background:var(--rest)}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--pitch)}
+.al{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.al:first-child{border-top:0}
+.al b{font-weight:600}
+.al.cur b{color:var(--court)}
+.idtag{font:12px ui-monospace,Consolas,monospace;color:var(--muted)}
+details.sec{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+details.sec > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0;font:700 21px "Barlow Condensed","Arial Narrow",sans-serif}
+details.sec > summary::-webkit-details-marker{display:none}
+details.sec > summary::after{content:"▾";font-size:16px;color:var(--muted)}
+details.sec[open] > summary::after{content:"▴"}
+details.sec > summary small{font:500 13px "Barlow",sans-serif;color:var(--muted);margin-left:auto}
+details.sec > .body{padding:0 0 16px}
+.day-ed{border-top:1px solid var(--line);padding:10px 0 12px}
+.day-ed:first-child{border-top:0}
+.day-ed > h3{margin:4px 0 4px}
+.ses{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.ses-top{display:grid;grid-template-columns:1fr 120px 90px 120px auto;gap:8px;align-items:end}
+.kind{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+.kind.gym{background:var(--court-soft);color:var(--court)}
+.kind.sport{background:var(--pitch-soft);color:var(--pitch)}
+.exrow{display:grid;grid-template-columns:1fr 130px 100px 98px;gap:6px;align-items:start;margin-top:6px}
+.exrow.hd{font-size:12px;color:var(--muted);margin-top:10px}
+.exrow.notes{grid-template-columns:1fr 1fr 98px}
+.exname{display:flex;flex-direction:column;gap:2px;min-width:0}
+.item{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.item-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.item-h b{font:700 17px "Barlow Condensed","Arial Narrow",sans-serif}
+.plain{margin:0;padding-left:18px;font-size:14px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.savebar[hidden]{display:none}
+.savebar .in-bar{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center}
+.savebar #saveState{flex:1;font-size:14px;color:var(--muted)}
+.savebar #saveState.dirty{color:var(--ink);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal[hidden]{display:none}
+.modal-box{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:560px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-box h2{margin:0 0 8px;font-size:22px}
+.modal-box .editrow{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.stats{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.stat{flex:1 1 140px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;line-height:1.05}
+.stat span{font-size:13px;color:var(--muted)}
+.hist{display:flex;gap:4px;align-items:flex-end;height:110px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.hbar{flex:1 0 22px;max-width:40px;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.hbar i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--court-soft);min-height:4px}
+.hbar.full i{background:var(--pitch)}
+.hbar small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hbar em{font-style:normal;font-size:11px;font-weight:600}
+.wchart svg{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.t th{font-size:12px;color:var(--muted);font-weight:500;text-align:right;padding:4px 6px}
+table.t td{border-top:1px solid var(--line);padding:6px;text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.up{color:var(--pitch);font-weight:600}
+.down{color:var(--bad);font-weight:600}
+.spark{width:90px;height:26px;display:block;margin-left:auto}
+@media (max-width:640px){
+  .ses-top{grid-template-columns:1fr 1fr}
+  .exrow{grid-template-columns:1fr 1fr}
+  .exrow.hd{display:none}
+  .g4{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="board">
+    <h1>Panel del entrenador</h1>
+    <p>Planes de tus alumnos en GitHub (repo Mi-Entreno). Los cambios les llegan la próxima vez que abren la app.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="alumnos" aria-selected="true">Alumnos</button>
+    <button class="tab" role="tab" data-view="plan" aria-selected="false">Editar plan</button>
+    <button class="tab" role="tab" data-view="evolucion" aria-selected="false">Evolución</button>
+  </nav>
+
+  <!-- ===== ALUMNOS ===== -->
+  <div id="view-alumnos" role="tabpanel">
+    <section class="card">
+      <h2>Conexión con GitHub</h2>
+      <p class="hint" style="margin-top:0" id="tokState"></p>
+      <div class="row" style="margin-top:10px">
+        <label class="f grow"><span>Token de GitHub (fine-grained)</span><input class="in" type="password" id="tokIn" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <button class="btn-s pri" id="tokSave">Guardar token</button>
+        <button class="btn-s danger" id="tokDel">Borrar token</button>
+      </div>
+      <p class="msg" id="tokMsg" role="status"></p>
+      <details>
+        <summary class="hint" style="cursor:pointer">Cómo crear el token</summary>
+        <ol class="plain" style="margin-top:6px">
+          <li>En GitHub: tu foto → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Ponele un nombre (por ejemplo, “Panel entreno”) y una fecha de vencimiento.</li>
+          <li>En <b>Repository access</b> elegí <b>Only select repositories</b> → <b>Mi-Entreno</b>.</li>
+          <li>En <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b>Read and write</b>.</li>
+          <li>Generalo, copialo y pegalo acá. Se guarda solo en este navegador, nunca en el repo.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Alumnos</h2>
+        <button class="btn-s" id="bList">Actualizar lista</button>
+      </div>
+      <div id="alList" style="margin-top:8px"></div>
+      <p class="msg" id="listMsg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Crear alumno</h2>
+      <div class="g2">
+        <label class="f"><span>Código (lo escribe el alumno en la app)</span><input class="in" id="nCode" autocomplete="off" spellcheck="false" placeholder="Ej.: ana"></label>
+        <label class="f"><span>Nombre</span><input class="in" id="nName" autocomplete="off" placeholder="Ej.: Ana López"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="f grow"><span>Empezar desde</span><select class="in" id="nBase"></select></label>
+        <button class="btn-s pri" id="bCreate">Crear alumno</button>
+      </div>
+      <p class="hint">El código solo puede tener letras minúsculas sin acentos, números, guiones y guiones bajos.</p>
+      <p class="msg" id="createMsg" role="status"></p>
+    </section>
+  </div>
+
+  <!-- ===== EDITAR PLAN ===== -->
+  <div id="view-plan" role="tabpanel" hidden>
+    <div id="editor"></div>
+  </div>
+
+  <!-- ===== EVOLUCIÓN ===== -->
+  <div id="view-evolucion" role="tabpanel" hidden>
+    <section class="card">
+      <h2>Datos del alumno</h2>
+      <p class="hint" style="margin-top:0">Pedile al alumno que toque “Exportar datos” o “Copiar datos” en la pestaña Medidas de la app y te lo mande.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn-s pri" id="evFileBtn">Elegir archivo exportado</button>
+        <input type="file" id="evFile" accept=".json,application/json,text/plain" hidden>
+        <label class="f grow"><span>Plan para nombrar sesiones y ejercicios</span><select class="in" id="evPlan"></select></label>
+      </div>
+      <label class="f" style="margin-top:10px"><span>O pegá acá los datos copiados</span><textarea class="in" id="evPaste" rows="3" placeholder='{"app":"mi-semana-entreno", …}'></textarea></label>
+      <div class="row" style="margin-top:8px"><button class="btn-s" id="evPasteBtn">Ver datos pegados</button></div>
+      <p class="msg" id="evMsg" role="status"></p>
+    </section>
+    <div id="evOut"></div>
+  </div>
+</div>
+
+<div class="savebar" id="saveBar" hidden>
+  <div class="in-bar">
+    <span id="saveState"></span>
+    <button class="btn-s" id="bDiscard">Descartar cambios</button>
+    <button class="btn-s pri" id="bSave">Guardar en GitHub</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="editrow"><button class="btn-s" id="modalNo">Cancelar</button><button class="btn-s pri" id="modalOk">Aceptar</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ===== Configuración =====
+  const OWNER = "JuanFarsoni", REPO = "Mi-Entreno", BRANCH = "main";
+  const LS_TOKEN = "entreno-admin-token";
+  const PLANTILLA = {"formato":1,"alumno":{"codigo":"","nombre":""},"entreno":{"dias":[{"dia":"lun","sesiones":[{"id":"pechoTri","titulo":"Pecho y tríceps","tipo":"gym","hora":"15:30","ejercicios":[{"id":"pressBanca","nombre":"Press de banca","series":"4 × 6–8","pesoSugerido":null},{"id":"pressInclinadoMancuernas","nombre":"Press inclinado con mancuernas","series":"3 × 8–10","pesoSugerido":null},{"id":"aperturas","nombre":"Aperturas en máquina o polea","series":"3 × 12–15","pesoSugerido":null},{"id":"fondosPressCerrado","nombre":"Fondos asistidos o press cerrado","series":"3 × 8–10","pesoSugerido":null},{"id":"extensionTricepsPolea","nombre":"Extensión de tríceps en polea","series":"3 × 10–12","pesoSugerido":null},{"id":"extensionTricepsCabeza","nombre":"Extensión de tríceps sobre la cabeza","series":"2 × 12","pesoSugerido":null}]},{"id":"futbol","titulo":"Fútbol 5","tipo":"deporte","hora":"20:00","notas":[{"texto":"Colación 18:30–19:00","detalle":"banana + yogur"},{"texto":"Cena post partido","detalle":"+ carbohidratos"}]}]},{"dia":"mar","sesiones":[],"textoLibre":"Libre."},{"dia":"mie","sesiones":[{"id":"espaldaBi","titulo":"Espalda y bíceps","tipo":"gym","hora":"15:30","ejercicios":[{"id":"dominadasJalon","nombre":"Dominadas asistidas o jalón al pecho","series":"4 × 8–10","pesoSugerido":null},{"id":"remoBarra","nombre":"Remo con barra","series":"4 × 8–10","pesoSugerido":null},{"id":"remoMancuerna","nombre":"Remo con mancuerna","series":"3 × 10 por lado","pesoSugerido":null},{"id":"jalonCerrado","nombre":"Jalón agarre cerrado","series":"3 × 10–12","pesoSugerido":null},{"id":"curlBarra","nombre":"Curl con barra","series":"3 × 10","pesoSugerido":null},{"id":"curlMartillo","nombre":"Curl martillo","series":"2 × 12","pesoSugerido":null}]}]},{"dia":"jue","sesiones":[{"id":"padel","titulo":"Pádel","tipo":"deporte","hora":"16:00","notas":[{"texto":"Hidratación","detalle":"agua antes y después"}]}]},{"dia":"vie","sesiones":[],"textoLibre":"Libre."},{"dia":"sab","sesiones":[{"id":"hombroPierna","titulo":"Hombros y piernas","tipo":"gym","hora":"15:30","ejercicios":[{"id":"sentadilla","nombre":"Sentadilla","series":"4 × 6–8","pesoSugerido":null},{"id":"pesoMuertoRumano","nombre":"Peso muerto rumano","series":"3 × 8–10","pesoSugerido":null},{"id":"prensa","nombre":"Prensa","series":"3 × 10–12","pesoSugerido":null},{"id":"pressMilitar","nombre":"Press militar con mancuernas","series":"3 × 8–10","pesoSugerido":null},{"id":"elevacionesLaterales","nombre":"Elevaciones laterales","series":"3 × 15","pesoSugerido":null},{"id":"facePull","nombre":"Face pull","series":"3 × 15","pesoSugerido":null},{"id":"gemelos","nombre":"Gemelos","series":"3 × 15","pesoSugerido":null}]}]},{"dia":"dom","sesiones":[],"textoLibre":"Descanso. Ideal para cocinar la semana."}],"gruposDiaLibre":["Pecho y tríceps","Espalda y bíceps","Hombros y piernas","Cuerpo completo","Cardio"],"retirados":[]},"alimentacion":{"objetivo":{"descripcion":"Déficit moderado para bajar grasa sin perder fuerza","kcal":2250,"proteina":160,"carbohidratos":250,"grasas":65},"comidas":[{"id":"desayuno","nombre":"Desayuno","horario":"7 a 8 h","opciones":{"A":"60 g de avena con 250 ml de leche y una banana","B":"3 huevos revueltos con 2 tostadas"}},{"id":"almuerzo","nombre":"Almuerzo","horario":"12:30, antes de entrenar","opciones":{"A":"180 g de pollo con 200 g de arroz cocido y verduras","B":"Carne picada con fideos y salsa de tomate"}},{"id":"merienda","nombre":"Merienda","horario":"17:30, después de entrenar","opciones":{"A":"200 g de yogur con avena o fruta","B":"Sándwich de atún o de huevo"}},{"id":"cena","nombre":"Cena","horario":"21 h","opciones":{"A":"150 g de pollo, carne o huevos con papa o boniato y ensalada","B":"Tortilla de 3 o 4 huevos con verduras y una porción de arroz"}}],"ajustesDeporte":[{"dia":"lun","titulo":"Los lunes, día de fútbol","detalle":"unas 300 kcal más","items":["Colación a las 18:30 o 19 h: banana con yogur, o sándwich de queso o jamón.","Cena después del partido: proteína normal y una porción más grande de arroz, fideos o papa.","Tomá agua durante todo el día y cortá el mate después de las 16 h."]}],"cocina":{"items":["Pollo al horno para 3 o 4 días","Una olla grande de arroz","10 huevos duros","Una bandeja de verduras asadas"],"nota":"A mitad de semana repetís una tanda chica."},"compras":[{"grupo":"Proteínas","texto":"huevos, pata-muslo de pollo, carne picada especial, atún en lata, lentejas, leche, yogur y ricota."},{"grupo":"Carbohidratos","texto":"arroz, fideos, papa, avena, pan y banana."},{"grupo":"Verduras","texto":"las de estación, que son las más baratas."}]},"suplementos":[{"id":"creatina","nombre":"Creatina","titulo":"Creatina monohidrato","detalle":"5 g por día, todos los días, también los de descanso. El horario da igual: lo importante es no saltearla."},{"id":"proteina","nombre":"Proteína","titulo":"Proteína en polvo","detalle":"Solo si con la comida no llegás a los 160 g. Lo más práctico es un scoop en la merienda después de entrenar."},{"id":"omega3","nombre":"Omega 3","titulo":"Omega 3","detalle":"Con una de las comidas principales, en la cantidad que indica el envase."},{"id":"jugoverde","nombre":"Jugo verde","titulo":"Jugo verde","detalle":"Suma verduras y vitaminas. Si lleva fruta, tené en cuenta que aporta calorías: mejor con más verdura que fruta."}],"notaSuplementos":"Si empezás a tomar alguna medicación, comentale al médico qué suplementos usás."};
+  const DN = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+  const DNC = DN.map(d=>d.charAt(0).toUpperCase()+d.slice(1));
+  // Orden de los ejercicios en la versión vieja de la app (para leer datos exportados antes de la migración)
+  const KG_ORDEN_ANTERIOR = {
+    pechoTri:["pressBanca","pressInclinadoMancuernas","aperturas","fondosPressCerrado","extensionTricepsPolea","extensionTricepsCabeza"],
+    espaldaBi:["dominadasJalon","remoBarra","remoMancuerna","jalonCerrado","curlBarra","curlMartillo"],
+    hombroPierna:["sentadilla","pesoMuertoRumano","prensa","pressMilitar","elevacionesLaterales","facePull","gemelos"]
+  };
+
+  const $ = id=>document.getElementById(id);
+  function h(tag, attrs, ...kids){
+    const e = document.createElement(tag);
+    if(attrs) for(const k in attrs){
+      const v = attrs[k]; if(v==null || v===false) continue;
+      if(k==="class") e.className = v; else if(k==="text") e.textContent = v;
+      else if(k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v===true ? "" : v);
+    }
+    kids.flat().forEach(c=>{ if(c==null || c===false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    return e;
+  }
+  const clone = o=>JSON.parse(JSON.stringify(o));
+  const today = ()=>{ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); };
+  const nf = new Intl.NumberFormat("es-AR",{maximumFractionDigits:1});
+  function setMsg(el, text, kind){ el.textContent = text||""; el.className = "msg"+(kind ? " "+kind : ""); }
+
+  // ===== Ventana de confirmación =====
+  let modalResolve = null;
+  function modal(title, body, okText, cancelText){
+    $("modalTitle").textContent = title;
+    const b = $("modalBody"); b.innerHTML = ""; b.append(body.nodeType ? body : h("p",{text:body}));
+    $("modalOk").textContent = okText||"Aceptar";
+    $("modalNo").textContent = cancelText||"Cancelar";
+    $("modalNo").hidden = cancelText===null;
+    $("modal").hidden = false; $("modalOk").focus();
+    return new Promise(r=>{ modalResolve = r; });
+  }
+  function closeModal(v){ $("modal").hidden = true; if(modalResolve){ const r=modalResolve; modalResolve=null; r(v); } }
+  $("modalOk").addEventListener("click", ()=>closeModal(true));
+  $("modalNo").addEventListener("click", ()=>closeModal(false));
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("modal").hidden) closeModal(false); });
+
+  // ===== GitHub =====
+  let token = ""; try{ token = localStorage.getItem(LS_TOKEN)||""; }catch(e){}
+  function ghError(st, data, method){
+    const m = data && data.message ? data.message : "";
+    if(st===401) return "GitHub rechazó el token: está vencido o mal copiado. Pegá uno nuevo.";
+    if(st===403){
+      if(/rate limit/i.test(m)) return "GitHub limitó las consultas. Guardá tu token o esperá un rato.";
+      return "El token no tiene permiso para esto. Tiene que tener acceso al repo Mi-Entreno con Contents: Read and write.";
+    }
+    if(st===404) return method==="PUT" ? "GitHub no encontró el repositorio o el token no tiene acceso a Mi-Entreno." : "No existe en GitHub.";
+    if(st===409) return "El archivo cambió en GitHub mientras lo editabas. Volvé a abrir el alumno y repetí los cambios.";
+    if(st===422) return /sha/i.test(m) ? "El archivo cambió en GitHub o ya existe. Actualizá la lista y volvé a intentar." : "GitHub no aceptó el archivo"+(m?": "+m:"")+".";
+    return "Error de GitHub ("+st+")"+(m?": "+m:"")+".";
+  }
+  async function gh(path, opts){
+    opts = opts||{};
+    const headers = {"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+    if(token) headers.Authorization = "Bearer "+token;
+    if(opts.body) headers["Content-Type"] = "application/json";
+    let r;
+    try{ r = await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+path, {method:opts.method||"GET", headers, body:opts.body?JSON.stringify(opts.body):undefined, cache:"no-store"}); }
+    catch(e){ throw Object.assign(new Error("No hay conexión con GitHub. Revisá tu internet."), {status:0}); }
+    let data = null; try{ data = await r.json(); }catch(e){}
+    if(!r.ok) throw Object.assign(new Error(ghError(r.status, data, opts.method)), {status:r.status});
+    return data;
+  }
+  function b64enc(str){ const bytes=new TextEncoder().encode(str); let bin=""; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
+  function b64dec(b64){ const bin=atob(String(b64).replace(/\s/g,"")); return new TextDecoder().decode(Uint8Array.from(bin, c=>c.charCodeAt(0))); }
+  const planPath = code=>"alumnos/"+code+"/plan.json";
+  async function readPlan(code){
+    const d = await gh("/contents/"+planPath(code)+"?ref="+BRANCH);
+    let p; try{ p = JSON.parse(b64dec(d.content)); }catch(e){ throw new Error("El plan.json de "+code+" no es un JSON válido. Corregilo en GitHub."); }
+    return {sha:d.sha, plan:normalize(p, code)};
+  }
+  async function writePlan(code, plan, sha, message){
+    const body = {message, content:b64enc(JSON.stringify(plan,null,2)+"\n"), branch:BRANCH};
+    if(sha) body.sha = sha;
+    const d = await gh("/contents/"+planPath(code), {method:"PUT", body});
+    return d.content.sha;
+  }
+
+  // ===== Formato del plan =====
+  function normalize(p, code){
+    p = (p && typeof p==="object") ? p : {};
+    p.formato = 1;
+    p.alumno = Object.assign({codigo:code, nombre:""}, p.alumno||{}); p.alumno.codigo = code;
+    p.entreno = p.entreno||{};
+    const dias = Array.isArray(p.entreno.dias) ? p.entreno.dias : [];
+    p.entreno.dias = [0,1,2,3,4,5,6].map(i=>{
+      const d = dias[i]||{}; const o = {dia:["lun","mar","mie","jue","vie","sab","dom"][i], sesiones:Array.isArray(d.sesiones)?d.sesiones:[]};
+      if(d.textoLibre) o.textoLibre = d.textoLibre;
+      o.sesiones.forEach(s=>{ s.tipo = s.tipo==="gym" ? "gym" : "deporte"; if(s.tipo==="gym" && !Array.isArray(s.ejercicios)) s.ejercicios=[]; if(s.tipo!=="gym" && !Array.isArray(s.notas)) s.notas=[]; if(s.hora==null) s.hora=""; });
+      return o;
+    });
+    if(!Array.isArray(p.entreno.gruposDiaLibre)) p.entreno.gruposDiaLibre = [];
+    if(!Array.isArray(p.entreno.retirados)) p.entreno.retirados = [];
+    const a = p.alimentacion = p.alimentacion||{};
+    a.objetivo = Object.assign({descripcion:"", kcal:null, proteina:null, carbohidratos:null, grasas:null}, a.objetivo||{});
+    if(!Array.isArray(a.comidas)) a.comidas = [];
+    a.comidas.forEach(c=>{ c.opciones = Object.assign({A:"",B:""}, c.opciones||{}); });
+    if(!Array.isArray(a.ajustesDeporte)) a.ajustesDeporte = [];
+    a.cocina = Object.assign({items:[], nota:""}, a.cocina||{});
+    if(!Array.isArray(a.compras)) a.compras = [];
+    if(!Array.isArray(p.suplementos)) p.suplementos = [];
+    if(p.notaSuplementos==null) p.notaSuplementos = "";
+    return p;
+  }
+  function validate(p){
+    const errs = []; const sids = new Set();
+    p.entreno.dias.forEach((d,di)=>d.sesiones.forEach(s=>{
+      const where = DNC[di]+(s.titulo?" – "+s.titulo:"");
+      if(!String(s.titulo||"").trim()) errs.push(DNC[di]+": hay una sesión sin nombre.");
+      if(!s.id || sids.has(s.id)) errs.push(where+": el id de la sesión está repetido."); sids.add(s.id);
+      if(s.tipo==="gym"){
+        const eids = new Set();
+        s.ejercicios.forEach((e,i)=>{
+          if(!String(e.nombre||"").trim()) errs.push(where+": el ejercicio "+(i+1)+" no tiene nombre.");
+          if(!e.id || eids.has(e.id)) errs.push(where+": hay ejercicios con el mismo id ("+e.id+")."); eids.add(e.id);
+        });
+      }
+    }));
+    const mids = new Set();
+    p.alimentacion.comidas.forEach((c,i)=>{ if(!String(c.nombre||"").trim()) errs.push("Comida "+(i+1)+": falta el nombre."); if(!c.id || mids.has(c.id)) errs.push("Comidas: id repetido ("+c.id+")."); mids.add(c.id); });
+    const pids = new Set();
+    p.suplementos.forEach((x,i)=>{ if(!String(x.nombre||"").trim()) errs.push("Suplemento "+(i+1)+": falta el nombre."); if(!x.id || pids.has(x.id)) errs.push("Suplementos: id repetido ("+x.id+")."); pids.add(x.id); });
+    return errs;
+  }
+  function slug(name){
+    const w = String(name||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+    if(!w.length) return "";
+    let r = w.map((x,i)=>i ? x.charAt(0).toUpperCase()+x.slice(1).toLowerCase() : x.toLowerCase()).join("");
+    if(/^[0-9]/.test(r)) r = "x"+r;
+    return r.slice(0,32);
+  }
+  function uniqueId(base, taken){ let id = base, n = 2; while(taken.has(id)) id = base+(n++); return id; }
+
+  // ===== Estado =====
+  let alumnos = [];         // códigos
+  let cur = null;           // {codigo, sha, orig, plan}
+  let dirty = false;
+  const fresh = new WeakSet(); // elementos nuevos (todavía sin guardar): su id sigue al nombre
+  let pendingFocus = null;
+  const openSecs = new Set(["entreno"]);
+
+  // ===== Token =====
+  function showTok(){
+    $("tokState").textContent = token ? "Token guardado en este navegador. Podés leer y guardar planes." : "Sin token: podés ver los planes, pero para crear alumnos o guardar cambios necesitás pegar tu token.";
+    $("tokDel").disabled = !token; $("tokIn").value = "";
+  }
+  $("tokSave").addEventListener("click", async ()=>{
+    const v = $("tokIn").value.trim(); const msg = $("tokMsg");
+    if(!v){ setMsg(msg, "Pegá el token en el campo.", "err"); return; }
+    const old = token; token = v; setMsg(msg, "Probando el token…");
+    try{
+      await gh("");
+      try{ localStorage.setItem(LS_TOKEN, v); }catch(e){}
+      setMsg(msg, "Token guardado. Funciona con el repo Mi-Entreno.", "ok"); showTok(); loadList();
+    }catch(e){ token = old; setMsg(msg, e.status===401 ? "GitHub rechazó ese token. Revisá que esté bien copiado y que no esté vencido." : (e.status===404 ? "Ese token no tiene acceso al repo Mi-Entreno." : e.message), "err"); }
+  });
+  $("tokDel").addEventListener("click", async ()=>{
+    if(!await modal("Borrar token", "Se borra el token de este navegador. Para guardar cambios vas a tener que pegarlo de nuevo.", "Borrar token")) return;
+    token = ""; try{ localStorage.removeItem(LS_TOKEN); }catch(e){}
+    setMsg($("tokMsg"), "Token borrado de este navegador.", "ok"); showTok();
+  });
+  function needToken(msgEl){ if(token) return false; setMsg(msgEl, "Primero guardá tu token de GitHub (arriba, en Conexión con GitHub).", "err"); showView("alumnos"); return true; }
+
+  // ===== Alumnos =====
+  async function loadList(){
+    const msg = $("listMsg"); setMsg(msg, "Cargando alumnos…");
+    try{
+      const d = await gh("/contents/alumnos?ref="+BRANCH);
+      alumnos = (Array.isArray(d)?d:[]).filter(x=>x.type==="dir").map(x=>x.name).sort();
+      setMsg(msg, alumnos.length ? "" : "Todavía no hay alumnos. Creá el primero abajo.");
+    }catch(e){
+      if(e.status===404){ alumnos = []; setMsg(msg, "Todavía no hay alumnos en el repo. Creá el primero abajo."); }
+      else setMsg(msg, e.message, "err");
+    }
+    renderList();
+  }
+  function renderList(){
+    const el = $("alList"); el.innerHTML = "";
+    alumnos.forEach(c=>{
+      el.append(h("div",{class:"al"+(cur&&cur.codigo===c?" cur":"")},
+        h("div",null, h("b",{text:c}), cur&&cur.codigo===c ? h("span",{class:"hint",text:"  (abierto)"}) : null),
+        h("button",{class:"btn-s",text:"Editar plan",onclick:()=>openAlumno(c)})));
+    });
+    const base = $("nBase"), prev = base.value; base.innerHTML = "";
+    base.append(h("option",{value:"",text:"Plantilla (el plan incluido en la app)"}));
+    alumnos.forEach(c=>base.append(h("option",{value:c,text:"Copia del plan de "+c})));
+    if([...base.options].some(o=>o.value===prev)) base.value = prev;
+    const ev = $("evPlan"), pe = ev.value; ev.innerHTML = "";
+    ev.append(h("option",{value:"",text:"Plantilla (el plan incluido en la app)"}));
+    alumnos.forEach(c=>ev.append(h("option",{value:c,text:"Plan de "+c})));
+    if([...ev.options].some(o=>o.value===pe)) ev.value = pe;
+  }
+  $("bList").addEventListener("click", loadList);
+
+  async function confirmLeave(){
+    if(!dirty) return true;
+    return modal("Cambios sin guardar", "El plan de "+cur.codigo+" tiene cambios sin guardar. Si seguís, se pierden.", "Descartar cambios");
+  }
+  async function openAlumno(code){
+    if(!await confirmLeave()) return;
+    const msg = $("listMsg"); setMsg(msg, "Abriendo el plan de "+code+"…");
+    try{
+      const r = await readPlan(code);
+      cur = {codigo:code, sha:r.sha, plan:r.plan, orig:JSON.stringify(r.plan)}; dirty = false;
+      setMsg(msg, ""); renderList(); renderEditor(); showView("plan"); window.scrollTo(0,0);
+    }catch(e){ setMsg(msg, e.message, "err"); }
+  }
+
+  $("bCreate").addEventListener("click", async ()=>{
+    const msg = $("createMsg");
+    const code = $("nCode").value.trim(), name = $("nName").value.trim(), base = $("nBase").value;
+    if(!/^[a-z0-9_-]{2,30}$/.test(code)){ setMsg(msg, "El código tiene que tener entre 2 y 30 caracteres: letras minúsculas sin acentos, números, - o _.", "err"); return; }
+    if(alumnos.includes(code)){ setMsg(msg, "Ya existe un alumno con el código “"+code+"”.", "err"); return; }
+    if(!name){ setMsg(msg, "Escribí el nombre del alumno.", "err"); return; }
+    if(needToken(msg)) return;
+    if(!await confirmLeave()) return;
+    if(!await modal("Crear alumno", h("div",null,
+        h("p",{text:"Se crea el archivo alumnos/"+code+"/plan.json en GitHub con "+(base ? "una copia del plan de "+base : "la plantilla")+"."}),
+        h("p",{class:"hint",text:"Después vas a poder editarlo. El alumno tiene que escribir el código “"+code+"” en la app."})), "Crear alumno")) return;
+    setMsg(msg, "Creando…");
+    try{
+      let plan;
+      if(base){ plan = (await readPlan(base)).plan; } else { plan = normalize(clone(PLANTILLA), code); }
+      plan = normalize(clone(plan), code);
+      plan.alumno = {codigo:code, nombre:name}; plan.entreno.retirados = []; plan.actualizado = today();
+      const sha = await writePlan(code, plan, null, "Nuevo alumno: "+code);
+      cur = {codigo:code, sha, plan, orig:JSON.stringify(plan)}; dirty = false;
+      if(!alumnos.includes(code)){ alumnos.push(code); alumnos.sort(); }
+      $("nCode").value = ""; $("nName").value = "";
+      setMsg(msg, "Alumno creado. Pasale el código “"+code+"”.", "ok");
+      renderList(); renderEditor(); showView("plan"); window.scrollTo(0,0);
+    }catch(e){ setMsg(msg, e.message, "err"); }
+  });
+
+  // ===== Editor =====
+  function markDirty(){ dirty = !!cur && JSON.stringify(cur.plan)!==cur.orig; updateSaveBar(); }
+  function updateSaveBar(){
+    const show = !!cur && !$("view-plan").hidden;
+    $("saveBar").hidden = !show; if(!show) return;
+    const st = $("saveState"); st.textContent = dirty ? "Cambios sin guardar en el plan de "+cur.codigo : "Plan de "+cur.codigo+" sin cambios";
+    st.className = dirty ? "dirty" : ""; $("bSave").disabled = !dirty; $("bDiscard").disabled = !dirty;
+  }
+  function field(label, control, cls){ return h("label",{class:"f"+(cls?" "+cls:"")}, h("span",{text:label}), control); }
+  function txt(obj, key, ph, opts){
+    opts = opts||{};
+    const i = opts.area ? h("textarea",{class:"in",rows:opts.rows||2,placeholder:ph||""}) : h("input",{class:"in",type:"text",placeholder:ph||""});
+    i.value = obj[key]==null ? "" : obj[key];
+    if(opts.label) i.setAttribute("aria-label", opts.label);
+    i.addEventListener("input", ()=>{ if(opts.optional && !i.value.trim()) delete obj[key]; else obj[key] = i.value; if(opts.after) opts.after(i); markDirty(); });
+    if(opts.focus && obj===pendingFocus){ pendingFocus = null; setTimeout(()=>i.focus(), 0); }
+    return i;
+  }
+  function num(obj, key, ph, label){
+    const i = h("input",{class:"in",type:"text",inputmode:"decimal",autocomplete:"off",placeholder:ph||""});
+    i.value = obj[key]==null ? "" : String(obj[key]).replace(".",",");
+    if(label) i.setAttribute("aria-label", label);
+    i.addEventListener("input", ()=>{
+      const t = String(i.value).trim().replace(",",".");
+      const ok = t==="" || /^\d+(\.\d+)?$/.test(t);
+      i.classList.toggle("bad", !ok); i.title = ok ? "" : "Escribí solo un número, por ejemplo 12,5";
+      obj[key] = (t==="" || !ok) ? null : parseFloat(t); markDirty();
+    });
+    return i;
+  }
+  function lines(obj, key, ph, rows){
+    const i = h("textarea",{class:"in",rows:rows||3,placeholder:ph||""});
+    i.value = (obj[key]||[]).join("\n");
+    i.addEventListener("input", ()=>{ obj[key] = i.value.split("\n").map(x=>x.trim()).filter(Boolean); markDirty(); });
+    return i;
+  }
+  function tools(arr, i, onRemove, what){
+    return h("div",{class:"tools"},
+      h("button",{class:"ico",type:"button","aria-label":"Subir "+what,title:"Subir",disabled:i===0,onclick:()=>{ [arr[i-1],arr[i]]=[arr[i],arr[i-1]]; markDirty(); renderEditor(); }},"↑"),
+      h("button",{class:"ico",type:"button","aria-label":"Bajar "+what,title:"Bajar",disabled:i===arr.length-1,onclick:()=>{ [arr[i+1],arr[i]]=[arr[i],arr[i+1]]; markDirty(); renderEditor(); }},"↓"),
+      h("button",{class:"ico x",type:"button","aria-label":"Quitar "+what,title:"Quitar",onclick:onRemove},"✕"));
+  }
+  function sec(key, title, kids, note){
+    const d = h("details",{class:"sec",open:openSecs.has(key)}, h("summary",null, title, note ? h("small",{text:note}) : null), h("div",{class:"body"}, kids));
+    d.addEventListener("toggle", ()=>{ d.open ? openSecs.add(key) : openSecs.delete(key); });
+    return d;
+  }
+  const allSessions = p=>p.entreno.dias.flatMap(d=>d.sesiones);
+  function sessTaken(p, self){ const t = new Set(); allSessions(p).forEach(s=>{ if(s!==self) t.add(s.id); }); p.entreno.retirados.forEach(r=>t.add(r.sesion)); return t; }
+  function exTaken(p, s, self){ const t = new Set(); s.ejercicios.forEach(e=>{ if(e!==self) t.add(e.id); }); p.entreno.retirados.forEach(r=>{ if(r.sesion===s.id) t.add(r.id); }); return t; }
+  function retire(p, s, e){
+    if(fresh.has(s) || fresh.has(e)) return;
+    if(p.entreno.retirados.some(r=>r.sesion===s.id && r.id===e.id)) return;
+    p.entreno.retirados.push({sesion:s.id, id:e.id, nombre:e.nombre, series:e.series||"", hasta:today()});
+  }
+
+  function renderEditor(){
+    const box = $("editor"); const sy = window.scrollY; box.innerHTML = "";
+    if(!cur){ box.append(h("section",{class:"card"}, h("p",{class:"sum-empty",text:"Elegí un alumno en la pestaña Alumnos (botón “Editar plan”) o creá uno nuevo."}))); updateSaveBar(); return; }
+    const p = cur.plan;
+    box.append(h("section",{class:"card"},
+      h("h2",{text:"Plan de "+(p.alumno.nombre||cur.codigo)}),
+      h("div",{class:"g2"}, field("Nombre del alumno", txt(p.alumno,"nombre","Nombre")), field("Código (no se puede cambiar)", h("input",{class:"in",value:cur.codigo,disabled:true}))),
+      h("p",{class:"hint",text:"Archivo: alumnos/"+cur.codigo+"/plan.json"+(p.actualizado?" · última vez guardado: "+p.actualizado:"")})));
+
+    // Entrenamiento
+    const total = allSessions(p).length;
+    const ent = [];
+    p.entreno.dias.forEach((d,di)=>ent.push(dayEditor(p,d,di)));
+    ent.push(h("h3",{text:"Opciones de “Gimnasio” en los días libres"}));
+    ent.push(field("Un grupo por renglón (el alumno elige qué entrenó)", lines(p.entreno,"gruposDiaLibre","Pecho y tríceps\nCuerpo completo",4)));
+    if(p.entreno.retirados.length){
+      const names = {}; allSessions(p).forEach(s=>names[s.id]=s.titulo);
+      ent.push(h("details",{style:"margin-top:12px"}, h("summary",{class:"hint",style:"cursor:pointer",text:"Ejercicios anteriores ("+p.entreno.retirados.length+"): se guardan para seguir mostrando su historial"}),
+        h("ul",{class:"plain",style:"margin-top:6px"}, p.entreno.retirados.map(r=>h("li",{text:r.nombre+" · "+(names[r.sesion]||r.sesion)+(r.hasta?" · hasta "+r.hasta:"")})))));
+    }
+    box.append(sec("entreno","Entrenamiento", ent, "objetivo semanal: "+total+(total===1?" sesión":" sesiones")));
+
+    // Alimentación
+    const a = p.alimentacion, o = a.objetivo, al = [];
+    al.push(h("h3",{style:"margin-top:0",text:"Objetivo diario"}));
+    al.push(field("Descripción", txt(o,"descripcion","Ej.: Déficit moderado para bajar grasa sin perder fuerza")));
+    al.push(h("div",{class:"g4",style:"margin-top:8px"}, field("Calorías (kcal)", num(o,"kcal")), field("Proteína (g)", num(o,"proteina")), field("Carbohidratos (g)", num(o,"carbohidratos")), field("Grasas (g)", num(o,"grasas"))));
+    al.push(h("h3",{text:"Comidas"}));
+    a.comidas.forEach((c,ci)=>{
+      const idt = h("span",{class:"idtag",text:"id: "+c.id});
+      al.push(h("div",{class:"item"},
+        h("div",{class:"item-h"}, h("b",{text:c.nombre||"Comida nueva"}), tools(a.comidas, ci, async ()=>{ if(!await modal("Quitar comida", "Se quita “"+(c.nombre||"comida")+"” del plan.", "Quitar")) return; a.comidas.splice(ci,1); markDirty(); renderEditor(); }, "comida")),
+        h("div",{class:"g2"},
+          field("Nombre", txt(c,"nombre","Ej.: Desayuno",{focus:true,after:()=>{ if(fresh.has(c)){ c.id = uniqueId(slug(c.nombre)||"comida", new Set(a.comidas.filter(x=>x!==c).map(x=>x.id))); idt.textContent = "id: "+c.id; } }})),
+          field("Horario", txt(c,"horario","Ej.: 7 a 8 h"))),
+        h("div",{class:"g2",style:"margin-top:8px"}, field("Opción A", txt(c.opciones,"A","",{area:true})), field("Opción B", txt(c.opciones,"B","",{area:true}))),
+        idt));
+    });
+    al.push(h("button",{class:"add",type:"button",text:"+ Agregar comida",onclick:()=>{ const c={id:"",nombre:"",horario:"",opciones:{A:"",B:""}}; fresh.add(c); c.id = uniqueId("comida", new Set(a.comidas.map(x=>x.id))); a.comidas.push(c); pendingFocus = c; markDirty(); renderEditor(); }}));
+    al.push(h("h3",{text:"Ajustes por días de deporte"}));
+    a.ajustesDeporte.forEach((x,xi)=>{
+      al.push(h("div",{class:"item"},
+        h("div",{class:"item-h"}, h("b",{text:x.titulo||"Ajuste nuevo"}), tools(a.ajustesDeporte, xi, ()=>{ a.ajustesDeporte.splice(xi,1); markDirty(); renderEditor(); }, "ajuste")),
+        h("div",{class:"g2"}, field("Título", txt(x,"titulo","Ej.: Los lunes, día de fútbol",{focus:true})), field("Detalle", txt(x,"detalle","Ej.: unas 300 kcal más"))),
+        field("Indicaciones (una por renglón)", lines(x,"items","",3), "")));
+    });
+    al.push(h("button",{class:"add",type:"button",text:"+ Agregar ajuste",onclick:()=>{ const x={dia:"",titulo:"",detalle:"",items:[]}; a.ajustesDeporte.push(x); pendingFocus = x; markDirty(); renderEditor(); }}));
+    al.push(h("h3",{text:"Cocina del domingo"}));
+    al.push(field("Qué cocinar (uno por renglón)", lines(a.cocina,"items","",4)));
+    al.push(h("div",{style:"margin-top:8px"}, field("Nota", txt(a.cocina,"nota",""))));
+    al.push(h("h3",{text:"Lista de compras"}));
+    a.compras.forEach((g,gi)=>{
+      al.push(h("div",{class:"exrow notes"}, txt(g,"grupo","Grupo (ej.: Proteínas)",{label:"Grupo",focus:true}), txt(g,"texto","Qué comprar",{area:true,label:"Qué comprar"}), tools(a.compras, gi, ()=>{ a.compras.splice(gi,1); markDirty(); renderEditor(); }, "grupo de compras")));
+    });
+    al.push(h("button",{class:"add",type:"button",text:"+ Agregar grupo",onclick:()=>{ const g={grupo:"",texto:""}; a.compras.push(g); pendingFocus = g; markDirty(); renderEditor(); }}));
+    box.append(sec("alimentacion","Alimentación", al, o.kcal ? nf.format(o.kcal)+" kcal · "+a.comidas.length+" comidas" : a.comidas.length+" comidas"));
+
+    // Suplementos
+    const sp = [];
+    p.suplementos.forEach((x,xi)=>{
+      const idt = h("span",{class:"idtag",text:"id: "+x.id});
+      sp.push(h("div",{class:"item"},
+        h("div",{class:"item-h"}, h("b",{text:x.nombre||"Suplemento nuevo"}), tools(p.suplementos, xi, async ()=>{ if(!await modal("Quitar suplemento", "Se quita “"+(x.nombre||"suplemento")+"” de la lista del alumno.", "Quitar")) return; p.suplementos.splice(xi,1); markDirty(); renderEditor(); }, "suplemento")),
+        h("div",{class:"g2"},
+          field("Nombre corto (en la grilla diaria)", txt(x,"nombre","Ej.: Creatina",{focus:true,after:()=>{ if(fresh.has(x)){ x.id = uniqueId(slug(x.nombre)||"suplemento", new Set(p.suplementos.filter(y=>y!==x).map(y=>y.id))); idt.textContent = "id: "+x.id; } }})),
+          field("Título de la explicación", txt(x,"titulo","Ej.: Creatina monohidrato"))),
+        h("div",{style:"margin-top:8px"}, field("Cómo tomarlo", txt(x,"detalle","",{area:true}))),
+        idt));
+    });
+    sp.push(h("button",{class:"add",type:"button",text:"+ Agregar suplemento",onclick:()=>{ const x={id:"",nombre:"",titulo:"",detalle:""}; fresh.add(x); x.id = uniqueId("suplemento", new Set(p.suplementos.map(y=>y.id))); p.suplementos.push(x); pendingFocus = x; markDirty(); renderEditor(); }}));
+    sp.push(h("div",{style:"margin-top:12px"}, field("Nota al pie", txt(p,"notaSuplementos","",{area:true}))));
+    box.append(sec("suplementos","Suplementos", sp, p.suplementos.length+" en la lista"));
+
+    window.scrollTo(0, sy); updateSaveBar();
+  }
+
+  function dayEditor(p, d, di){
+    const wrap = h("div",{class:"day-ed"}, h("h3",{text:DNC[di]}));
+    d.sesiones.forEach((s,si)=>wrap.append(sessionEditor(p,d,di,s,si)));
+    if(!d.sesiones.length) wrap.append(field("Día libre: texto que ve el alumno (opcional)", txt(d,"textoLibre","Ej.: Libre.",{optional:true})));
+    wrap.append(h("button",{class:"add",type:"button",text:"+ Agregar sesión el "+DN[di],onclick:()=>{
+      const s = {id:"", titulo:"", tipo:"gym", hora:"", ejercicios:[]}; fresh.add(s); s.id = uniqueId("sesion", sessTaken(p,s));
+      d.sesiones.push(s); pendingFocus = s; markDirty(); renderEditor(); }}));
+    return wrap;
+  }
+
+  function sessionEditor(p, d, di, s, si){
+    const idt = h("span",{class:"idtag",text:"id: "+s.id});
+    const tipo = h("select",{class:"in","aria-label":"Tipo"}, h("option",{value:"gym",text:"Gimnasio"}), h("option",{value:"deporte",text:"Deporte"}));
+    tipo.value = s.tipo;
+    tipo.addEventListener("change", ()=>{ s.tipo = tipo.value; if(s.tipo==="gym" && !Array.isArray(s.ejercicios)) s.ejercicios = []; if(s.tipo!=="gym" && !Array.isArray(s.notas)) s.notas = []; markDirty(); renderEditor(); });
+    const dia = h("select",{class:"in","aria-label":"Día"}, DNC.map((n,i)=>h("option",{value:i,text:n})));
+    dia.value = di;
+    dia.addEventListener("change", ()=>{ const t = +dia.value; d.sesiones.splice(si,1); p.entreno.dias[t].sesiones.push(s); markDirty(); renderEditor(); });
+    const removeSession = async ()=>{
+      const n = s.tipo==="gym" ? s.ejercicios.length : 0;
+      if(!await modal("Quitar sesión", "Se quita “"+(s.titulo||"sesión")+"” del "+DN[di]+"."+(n?" El historial de kilos de sus "+n+" ejercicios queda guardado como ejercicios anteriores.":""), "Quitar sesión")) return;
+      if(s.tipo==="gym") s.ejercicios.forEach(e=>retire(p,s,e));
+      d.sesiones.splice(si,1); markDirty(); renderEditor();
+    };
+    const card = h("div",{class:"ses"},
+      h("div",{class:"ses-top"},
+        field("Sesión", txt(s,"titulo","Ej.: Pecho y tríceps",{focus:true,after:()=>{ if(fresh.has(s)){ s.id = uniqueId(slug(s.titulo)||"sesion", sessTaken(p,s)); idt.textContent = "id: "+s.id; } }})),
+        field("Tipo", tipo), field("Hora", txt(s,"hora","15:30")), field("Día", dia),
+        tools(d.sesiones, si, removeSession, "sesión")),
+      h("div",{style:"margin-top:4px"}, h("span",{class:"kind "+(s.tipo==="gym"?"gym":"sport"),text:s.tipo==="gym"?"Gimnasio":"Deporte"}), " ", idt));
+
+    if(s.tipo==="gym"){
+      if(s.ejercicios.length) card.append(h("div",{class:"exrow hd"}, h("span",{text:"Ejercicio"}), h("span",{text:"Series × reps"}), h("span",{text:"Peso sugerido (kg)"}), h("span")));
+      s.ejercicios.forEach((e,ei)=>{
+        const eid = h("span",{class:"idtag",text:e.id});
+        const removeEx = async ()=>{
+          if(!fresh.has(e) && !await modal("Quitar ejercicio", "Se quita “"+(e.nombre||"ejercicio")+"”. Su historial de kilos queda guardado como ejercicio anterior.", "Quitar")) return;
+          retire(p,s,e); s.ejercicios.splice(ei,1); markDirty(); renderEditor();
+        };
+        card.append(h("div",{class:"exrow"},
+          h("div",{class:"exname"}, txt(e,"nombre","Nombre del ejercicio",{label:"Ejercicio",focus:true,after:()=>{ if(fresh.has(e)){ e.id = uniqueId(slug(e.nombre)||"ejercicio", exTaken(p,s,e)); eid.textContent = e.id; } }}), eid),
+          txt(e,"series","4 × 8–10",{label:"Series × reps"}),
+          num(e,"pesoSugerido","–","Peso sugerido en kg"),
+          tools(s.ejercicios, ei, removeEx, "ejercicio")));
+      });
+      card.append(h("button",{class:"add",type:"button",text:"+ Agregar ejercicio",onclick:()=>{
+        const e = {id:"", nombre:"", series:"", pesoSugerido:null}; fresh.add(e); e.id = uniqueId("ejercicio", exTaken(p,s,e));
+        s.ejercicios.push(e); pendingFocus = e; markDirty(); renderEditor(); }}));
+      card.append(h("p",{class:"hint",text:"Cambiar el nombre, las series o el peso mantiene el historial del ejercicio. Para reemplazarlo por uno distinto, quitalo y agregá uno nuevo: así los kilos no se mezclan."}));
+    } else {
+      if(s.notas.length) card.append(h("div",{class:"exrow notes hd"}, h("span",{text:"Nota"}), h("span",{text:"Detalle"}), h("span")));
+      s.notas.forEach((n,ni)=>{
+        card.append(h("div",{class:"exrow notes"}, txt(n,"texto","Ej.: Hidratación",{label:"Nota",focus:true}), txt(n,"detalle","Ej.: agua antes y después",{label:"Detalle"}),
+          tools(s.notas, ni, ()=>{ s.notas.splice(ni,1); markDirty(); renderEditor(); }, "nota")));
+      });
+      card.append(h("button",{class:"add",type:"button",text:"+ Agregar nota",onclick:()=>{ const n={texto:"",detalle:""}; s.notas.push(n); pendingFocus = n; markDirty(); renderEditor(); }}));
+    }
+    return card;
+  }
+
+  // ===== Resumen de cambios =====
+  function diffPlans(a, b){
+    const out = [];
+    const map = p=>{ const m = new Map(); p.entreno.dias.forEach((d,i)=>d.sesiones.forEach(s=>m.set(s.id,{s,i}))); return m; };
+    const A = map(a), B = map(b);
+    B.forEach(({s,i},id)=>{
+      const o = A.get(id);
+      if(!o){ out.push("Sesión nueva el "+DN[i]+": "+s.titulo+(s.tipo==="gym"?" ("+s.ejercicios.length+" ejercicios)":"")); return; }
+      const os = o.s, t = s.titulo;
+      if(os.titulo!==s.titulo) out.push("“"+os.titulo+"” ahora se llama “"+s.titulo+"”");
+      if(o.i!==i) out.push(t+": pasa del "+DN[o.i]+" al "+DN[i]);
+      if((os.hora||"")!==(s.hora||"")) out.push(t+": horario "+(os.hora||"–")+" → "+(s.hora||"–"));
+      if(os.tipo!==s.tipo) out.push(t+": ahora es "+(s.tipo==="gym"?"de gimnasio":"de deporte"));
+      if(s.tipo==="gym" && os.tipo==="gym"){
+        const ea = new Map(os.ejercicios.map(e=>[e.id,e]));
+        const eb = new Map(s.ejercicios.map(e=>[e.id,e]));
+        s.ejercicios.forEach(e=>{
+          const x = ea.get(e.id);
+          if(!x){ out.push(t+": ejercicio nuevo “"+e.nombre+"” ("+(e.series||"sin series")+")"); return; }
+          if(x.nombre!==e.nombre) out.push(t+": “"+x.nombre+"” ahora se llama “"+e.nombre+"”");
+          if((x.series||"")!==(e.series||"")) out.push(t+" – "+e.nombre+": "+(x.series||"–")+" → "+(e.series||"–"));
+          if((x.pesoSugerido??null)!==(e.pesoSugerido??null)) out.push(t+" – "+e.nombre+": peso sugerido "+(x.pesoSugerido==null?"–":nf.format(x.pesoSugerido)+" kg")+" → "+(e.pesoSugerido==null?"–":nf.format(e.pesoSugerido)+" kg"));
+        });
+        os.ejercicios.forEach(e=>{ if(!eb.has(e.id)) out.push(t+": se quita “"+e.nombre+"”"); });
+        const ordA = os.ejercicios.map(e=>e.id).filter(x=>eb.has(x)), ordB = s.ejercicios.map(e=>e.id).filter(x=>ea.has(x));
+        if(ordA.join()!==ordB.join()) out.push(t+": cambia el orden de los ejercicios");
+      } else if(JSON.stringify(os.notas||[])!==JSON.stringify(s.notas||[])) out.push(t+": cambian las notas");
+    });
+    A.forEach(({s,i},id)=>{ if(!B.has(id)) out.push("Se quita la sesión “"+s.titulo+"” del "+DN[i]); });
+    a.entreno.dias.forEach((d,i)=>{ if((d.textoLibre||"")!==(b.entreno.dias[i].textoLibre||"")) out.push(DNC[i]+": cambia el texto del día libre"); });
+    if(JSON.stringify(a.entreno.gruposDiaLibre)!==JSON.stringify(b.entreno.gruposDiaLibre)) out.push("Cambian las opciones de gimnasio en días libres");
+    const oa = a.alimentacion.objetivo, ob = b.alimentacion.objetivo;
+    [["kcal","Calorías"," kcal"],["proteina","Proteína"," g"],["carbohidratos","Carbohidratos"," g"],["grasas","Grasas"," g"]].forEach(([k,l,u])=>{
+      if((oa[k]??null)!==(ob[k]??null)) out.push(l+": "+(oa[k]==null?"–":nf.format(oa[k])+u)+" → "+(ob[k]==null?"–":nf.format(ob[k])+u)); });
+    if((oa.descripcion||"")!==(ob.descripcion||"")) out.push("Cambia la descripción del objetivo diario");
+    const cm = new Map(a.alimentacion.comidas.map(c=>[c.id,c])), cn = new Map(b.alimentacion.comidas.map(c=>[c.id,c]));
+    b.alimentacion.comidas.forEach(c=>{ const x = cm.get(c.id); if(!x) out.push("Comida nueva: "+c.nombre); else if(JSON.stringify(x)!==JSON.stringify(c)) out.push("Cambia la comida: "+c.nombre); });
+    a.alimentacion.comidas.forEach(c=>{ if(!cn.has(c.id)) out.push("Se quita la comida: "+c.nombre); });
+    if(a.alimentacion.comidas.map(c=>c.id).filter(x=>cn.has(x)).join()!==b.alimentacion.comidas.map(c=>c.id).filter(x=>cm.has(x)).join()) out.push("Cambia el orden de las comidas");
+    if(JSON.stringify(a.alimentacion.ajustesDeporte)!==JSON.stringify(b.alimentacion.ajustesDeporte)) out.push("Cambian los ajustes por días de deporte");
+    if(JSON.stringify(a.alimentacion.cocina)!==JSON.stringify(b.alimentacion.cocina)) out.push("Cambia la cocina del domingo");
+    if(JSON.stringify(a.alimentacion.compras)!==JSON.stringify(b.alimentacion.compras)) out.push("Cambia la lista de compras");
+    const sm = new Map(a.suplementos.map(x=>[x.id,x])), sn = new Map(b.suplementos.map(x=>[x.id,x]));
+    b.suplementos.forEach(x=>{ const y = sm.get(x.id); if(!y) out.push("Suplemento nuevo: "+x.nombre); else if(JSON.stringify(y)!==JSON.stringify(x)) out.push("Cambia el suplemento: "+x.nombre); });
+    a.suplementos.forEach(x=>{ if(!sn.has(x.id)) out.push("Se quita el suplemento: "+x.nombre); });
+    if((a.notaSuplementos||"")!==(b.notaSuplementos||"")) out.push("Cambia la nota de suplementos");
+    if((a.alumno.nombre||"")!==(b.alumno.nombre||"")) out.push("Nombre del alumno: "+(a.alumno.nombre||"–")+" → "+(b.alumno.nombre||"–"));
+    if(!out.length) out.push("Cambios menores de orden o formato");
+    return out;
+  }
+
+  $("bDiscard").addEventListener("click", async ()=>{
+    if(!cur || !dirty) return;
+    if(!await modal("Descartar cambios", "Se vuelve al plan guardado en GitHub y se pierden los cambios que hiciste.", "Descartar")) return;
+    cur.plan = JSON.parse(cur.orig); dirty = false; renderEditor();
+  });
+  $("bSave").addEventListener("click", async ()=>{
+    if(!cur || !dirty) return;
+    const st = $("saveState");
+    if(!token){ await modal("Falta el token", "Para guardar en GitHub, primero pegá tu token en la pestaña Alumnos → Conexión con GitHub.", "Entendido", null); return; }
+    const errs = validate(cur.plan);
+    if(document.querySelector("#editor .in.bad")) errs.unshift("Hay un número mal escrito (marcado en rojo). Usá solo números, por ejemplo 12,5.");
+    if(errs.length){ await modal("Hay que corregir algo", h("ul",{class:"plain"}, errs.slice(0,20).map(e=>h("li",{text:e}))), "Volver a editar", null); return; }
+    const changes = diffPlans(JSON.parse(cur.orig), cur.plan);
+    const body = h("div",null,
+      h("p",{text:"Se guarda el plan de "+cur.codigo+" en GitHub con estos cambios:"}),
+      h("ul",{class:"plain"}, changes.slice(0,40).map(c=>h("li",{text:c})), changes.length>40 ? h("li",{text:"… y "+(changes.length-40)+" más"}) : null),
+      h("p",{class:"hint",text:"El alumno lo ve la próxima vez que abra la app con internet (GitHub puede tardar unos minutos)."}));
+    if(!await modal("Guardar en GitHub", body, "Guardar")) return;
+    const plan = clone(cur.plan); plan.actualizado = today();
+    $("bSave").disabled = true; st.textContent = "Guardando en GitHub…"; st.className = "";
+    try{
+      const sha = await writePlan(cur.codigo, plan, cur.sha, "Plan de "+cur.codigo+": "+changes.slice(0,3).join("; ").slice(0,200));
+      cur.sha = sha; cur.plan = plan; cur.orig = JSON.stringify(plan); dirty = false;
+      renderEditor();
+      st.textContent = "Guardado en GitHub. "+(changes.length===1?"1 cambio":changes.length+" cambios")+" en el plan de "+cur.codigo+"."; st.className = "";
+    }catch(e){
+      updateSaveBar();
+      await modal("No se pudo guardar", e.message+" Tus cambios siguen acá, sin guardar.", "Entendido", null);
+    }
+  });
+  window.addEventListener("beforeunload", e=>{ if(dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+  // ===== Evolución =====
+  let evData = null; const planCache = {};
+  async function planFor(code){
+    if(!code) return normalize(clone(PLANTILLA), "plantilla");
+    if(cur && cur.codigo===code) return cur.plan;
+    if(!planCache[code]) planCache[code] = (await readPlan(code)).plan;
+    return planCache[code];
+  }
+  function parseExport(text){
+    let j; try{ j = JSON.parse(text); }catch(e){ throw new Error("Eso no es un archivo de datos de la app (no es JSON)."); }
+    const d = j && (j.datos||j);
+    if(!d || !d.weeks || typeof d.weeks!=="object") throw new Error("El archivo no tiene el formato de la app Mi semana de entreno.");
+    const datos = clone({weeks:d.weeks, medidas:Array.isArray(d.medidas)?d.medidas:[]});
+    Object.values(datos.weeks).forEach(w=>{ if(!w || !w.kg) return; Object.keys(w.kg).forEach(k=>{ const m = k.match(/^([A-Za-z0-9_]+)-(\d+)$/); if(!m) return; const ids = KG_ORDEN_ANTERIOR[m[1]]; const ex = ids && ids[+m[2]]; if(ex && w.kg[m[1]+":"+ex]==null){ w.kg[m[1]+":"+ex] = w.kg[k]; delete w.kg[k]; } }); });
+    return {alumno:j.alumno||"", exportado:j.exportado||"", inicio:j.inicio||"", datos};
+  }
+  async function showEvolution(text){
+    const msg = $("evMsg");
+    try{ evData = parseExport(text); }catch(e){ setMsg(msg, e.message, "err"); return; }
+    if(evData.alumno && alumnos.includes(evData.alumno)) $("evPlan").value = evData.alumno;
+    await renderEvolution();
+  }
+  async function renderEvolution(){
+    const msg = $("evMsg"), out = $("evOut"); if(!evData) return;
+    let plan;
+    try{ plan = await planFor($("evPlan").value); }catch(e){ setMsg(msg, "No pude leer el plan: "+e.message, "err"); return; }
+    setMsg(msg, "Datos de "+(evData.alumno ? "“"+evData.alumno+"”" : "un alumno sin código")+(evData.exportado ? ", exportados el "+fmtD(new Date(evData.exportado)) : "")+".", "ok");
+    out.innerHTML = "";
+    const W = evData.datos.weeks;
+    const keys = Object.keys(W).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    if(!keys.length && !evData.datos.medidas.length){ out.append(h("section",{class:"card"}, h("p",{class:"sum-empty",text:"El archivo no tiene registros todavía."}))); return; }
+    const weeks = [];
+    if(keys.length){ let m = parseD(evData.inicio && evData.inicio<keys[0] ? evData.inicio : keys[0]); const last = parseD(keys[keys.length-1]); while(m<=last){ weeks.push(keyD(m)); m = addD(m,7); } }
+    const total = plan.entreno.dias.reduce((n,d)=>n+d.sesiones.length, 0) || 1;
+    const counts = weeks.map(k=>countWeek(W[k], plan));
+    const avgPct = counts.length ? Math.round(counts.reduce((a,b)=>a+Math.min(b,total),0)/(counts.length*total)*100) : 0;
+    const full = counts.filter(c=>c>=total).length;
+
+    // Cumplimiento
+    const hist = h("div",{class:"hist"});
+    const maxC = Math.max(total, ...counts);
+    weeks.forEach((k,i)=>{ const c = counts[i]; const d = parseD(k);
+      hist.append(h("div",{class:"hbar"+(c>=total?" full":""),title:"Semana del "+fmtD(d)+": "+c+" de "+total}, h("em",{text:String(c)}), h("i",{style:"height:"+Math.max(4,c/maxC*72)+"px"}), h("small",{text:d.getDate()+"/"+(d.getMonth()+1)}))); });
+    out.append(h("section",{class:"card"}, h("h2",{text:"Cumplimiento semanal"}),
+      h("div",{class:"stats"}, stat(avgPct+"%","cumplimiento promedio"), stat(full+" de "+weeks.length,"semanas completas"), stat(String(total),"sesiones por semana en el plan")),
+      weeks.length ? hist : h("p",{class:"sum-empty",text:"Sin semanas registradas."}),
+      h("p",{class:"hint",text:"Cuenta igual que la app: sesiones hechas, más gimnasio o deporte en días libres. Se calcula con el plan elegido arriba."})));
+
+    // Peso
+    const pts = []; weeks.forEach(k=>{ const v = avgW(W[k]); if(v!=null) pts.push([parseD(k), v]); });
+    const pc = h("section",{class:"card"}, h("h2",{text:"Peso promedio semanal"}));
+    if(!pts.length) pc.append(h("p",{class:"sum-empty",text:"No registró pesos."}));
+    else{
+      const d = Math.round((pts[pts.length-1][1]-pts[0][1])*10)/10;
+      pc.append(h("div",{class:"stats"}, stat(nf.format(pts[pts.length-1][1])+" kg","último promedio"), stat(d===0?"=":sgn(d)+" kg","desde el "+fmtD(pts[0][0]))));
+      if(pts.length>=2) pc.append(lineChart(pts));
+      const t = h("table",{class:"t",style:"margin-top:8px"}, h("tr",null, h("th",{text:"Semana"}), h("th",{text:"Promedio"}), h("th",{text:"Cambio"})));
+      pts.slice().reverse().forEach((pt,ri)=>{ const i = pts.length-1-ri; const dd = i ? Math.round((pt[1]-pts[i-1][1])*10)/10 : null;
+        t.append(h("tr",null, h("td",{text:fmtD(pt[0])}), h("td",{text:nf.format(pt[1])+" kg"}), h("td",{text:dd==null?"–":(dd===0?"=":sgn(dd))}))); });
+      pc.append(t);
+    }
+    out.append(pc);
+
+    // Cargas
+    const names = {}, groups = [];
+    plan.entreno.dias.forEach(d=>d.sesiones.forEach(s=>{ if(s.tipo!=="gym") return; const g = {title:s.titulo, keys:[]}; s.ejercicios.forEach(e=>{ const k = s.id+":"+e.id; names[k] = e.nombre; g.keys.push(k); }); groups.push(g); }));
+    const used = new Set(); keys.forEach(k=>Object.keys((W[k]&&W[k].kg)||{}).forEach(x=>used.add(x)));
+    const ret = {title:"Ejercicios anteriores", keys:[]}, other = {title:"Otros registros", keys:[]};
+    (plan.entreno.retirados||[]).forEach(r=>{ const k = r.sesion+":"+r.id; if(names[k]) return; names[k] = r.nombre; if(used.has(k)) ret.keys.push(k); });
+    used.forEach(k=>{ if(!names[k]){ names[k] = k; other.keys.push(k); } });
+    const lc = h("section",{class:"card"}, h("h2",{text:"Progresión de cargas"}));
+    let anyRow = false;
+    [...groups, ret, other].forEach(g=>{
+      const rows = g.keys.map(k=>{ const s = []; keys.forEach(wk=>{ const v = W[wk] && W[wk].kg && W[wk].kg[k]; if(typeof v==="number") s.push([wk,v]); }); return [k,s]; }).filter(([,s])=>s.length);
+      if(!rows.length) return; anyRow = true;
+      const t = h("table",{class:"t"}, h("tr",null, h("th",{text:"Ejercicio"}), h("th",{text:"Primera"}), h("th",{text:"Última"}), h("th",{text:"Máx."}), h("th",{text:"Cambio"}), h("th",{text:"Semanas"}), h("th")));
+      rows.forEach(([k,s])=>{ const f = s[0][1], l = s[s.length-1][1], mx = Math.max(...s.map(x=>x[1])), d = Math.round((l-f)*10)/10;
+        t.append(h("tr",null, h("td",{text:names[k]}), h("td",{text:nf.format(f)}), h("td",{text:nf.format(l)}), h("td",{text:nf.format(mx)}),
+          h("td",{class:d>0?"up":(d<0?"down":""),text:s.length<2?"–":(d===0?"=":sgn(d))}), h("td",{text:String(s.length)}), h("td",null, spark(s.map(x=>x[1]))))); });
+      lc.append(h("h3",{text:g.title}), t);
+    });
+    if(!anyRow) lc.append(h("p",{class:"sum-empty",text:"No anotó kilos todavía."}));
+    else lc.append(h("p",{class:"hint",text:"Kilos anotados en la app. “Primera” y “Última” son la primera y la última semana con registro."}));
+    out.append(lc);
+
+    // Medidas
+    const MED = [["cintura","Cintura"],["cadera","Cadera"],["pecho","Pecho"],["brazo","Brazo"],["muslo","Muslo"]];
+    const ms = evData.datos.medidas.slice().filter(x=>x&&x.fecha).sort((x,y)=>x.fecha<y.fecha?-1:1);
+    const mc = h("section",{class:"card"}, h("h2",{text:"Medidas (cm)"}));
+    if(!ms.length) mc.append(h("p",{class:"sum-empty",text:"No registró medidas."}));
+    else{
+      const t = h("table",{class:"t"}, h("tr",null, h("th",{text:"Fecha"}), MED.map(([,l])=>h("th",{text:l}))));
+      ms.forEach(e=>t.append(h("tr",null, h("td",{text:fmtD(parseD(e.fecha))+" "+e.fecha.slice(0,4)}), MED.map(([k])=>h("td",{text:e[k]==null?"–":nf.format(e[k])})))));
+      if(ms.length>=2){
+        t.append(h("tr",null, h("td",null,h("b",{text:"Cambio total"})), MED.map(([k])=>{ const f = ms.find(x=>x[k]!=null), l = ms.slice().reverse().find(x=>x[k]!=null);
+          if(!f || !l || f===l) return h("td",{text:"–"}); const d = Math.round((l[k]-f[k])*10)/10; return h("td",{text:d===0?"=":sgn(d)}); })));
+      }
+      mc.append(t);
+    }
+    out.append(mc);
+  }
+  function countWeek(w, plan){
+    if(!w) return 0;
+    const lay = w.layout||{}, L = plan.entreno.dias.map(()=>[]);
+    plan.entreno.dias.forEach((d,hi)=>d.sesiones.forEach(s=>{ const t = (lay[s.id]!=null && lay[s.id]>=0 && lay[s.id]<6) ? lay[s.id] : hi; L[t].push(s); }));
+    const rest = w.rest||{}, done = w.done||{}, flex = Object.assign({}, w.flex||{}); if(w.mie && flex[2]==null) flex[2] = w.mie;
+    let n = 0;
+    L.forEach((arr,i)=>{ if(arr.length){ if(rest[i]) return; arr.forEach(s=>{ if(done[s.id]) n++; }); } else if(i<6 && ["padel","futbol","gym"].includes(flex[i])) n++; });
+    return n;
+  }
+  function avgW(w){ if(!w) return null; const p = w.pesos ? Object.values(w.pesos).filter(v=>typeof v==="number") : []; if(p.length) return Math.round(p.reduce((a,b)=>a+b,0)/p.length*10)/10; return typeof w.peso==="number" ? w.peso : null; }
+  const MONTHS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  function parseD(k){ const [y,m,d] = String(k).slice(0,10).split("-").map(Number); return new Date(y, m-1, d); }
+  function keyD(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function addD(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function fmtD(d){ return isNaN(d) ? "" : d.getDate()+" "+MONTHS[d.getMonth()]; }
+  function sgn(d){ return (d>0?"+":"−")+nf.format(Math.abs(d)); }
+  function stat(big, small){ return h("div",{class:"stat"}, h("b",{text:big}), h("span",{text:small})); }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs){ const e = document.createElementNS(SVGNS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function lineChart(pts){
+    const W = 640, H = 160, P = 22; const vs = pts.map(p=>p[1]); let lo = Math.min(...vs), hi = Math.max(...vs); if(hi-lo<1){ lo -= .5; hi += .5; }
+    const X = i=>P+i*(W-2*P)/(pts.length-1), Y = v=>H-P-(v-lo)/(hi-lo)*(H-2*P);
+    const svg = svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Evolución del peso semanal"});
+    svg.append(svgEl("path",{d:pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(" "),fill:"none",stroke:"var(--court)","stroke-width":"2.5","stroke-linejoin":"round","stroke-linecap":"round"}));
+    pts.forEach((p,i)=>svg.append(svgEl("circle",{cx:X(i).toFixed(1),cy:Y(p[1]).toFixed(1),r:"3.5",fill:"var(--court)"})));
+    const t1 = svgEl("text",{x:P,y:"13","font-size":"12",fill:"var(--muted)"}); t1.textContent = nf.format(hi)+" kg";
+    const t2 = svgEl("text",{x:P,y:String(H-4),"font-size":"12",fill:"var(--muted)"}); t2.textContent = nf.format(lo)+" kg";
+    svg.append(t1, t2);
+    return h("div",{class:"wchart",style:"margin-top:10px"}, svg);
+  }
+  function spark(vs){
+    const svg = svgEl("svg",{class:"spark",viewBox:"0 0 90 26","aria-hidden":"true"});
+    if(vs.length<2) return svg;
+    let lo = Math.min(...vs), hi = Math.max(...vs); if(hi===lo){ lo -= 1; hi += 1; }
+    const X = i=>3+i*84/(vs.length-1), Y = v=>23-(v-lo)/(hi-lo)*20;
+    svg.append(svgEl("path",{d:vs.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" "),fill:"none",stroke:"var(--pitch)","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round"}));
+    return svg;
+  }
+  $("evFileBtn").addEventListener("click", ()=>$("evFile").click());
+  $("evFile").addEventListener("change", e=>{ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = ()=>{ showEvolution(String(r.result)); e.target.value = ""; }; r.readAsText(f); });
+  $("evPasteBtn").addEventListener("click", ()=>{ const v = $("evPaste").value.trim(); if(!v){ setMsg($("evMsg"), "Pegá los datos en el cuadro.", "err"); return; } showEvolution(v); });
+  $("evPlan").addEventListener("change", renderEvolution);
+
+  // ===== Pestañas =====
+  function showView(v){
+    ["alumnos","plan","evolucion"].forEach(x=>{ $("view-"+x).hidden = x!==v; });
+    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===v ? "true" : "false"));
+    updateSaveBar();
+  }
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click", ()=>{ showView(t.dataset.view); window.scrollTo(0,0); }));
+
+  showTok(); renderList(); renderEditor(); loadList();
+})();
+</script>
+</body>
+</html>

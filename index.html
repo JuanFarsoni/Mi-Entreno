@@ -118,6 +118,15 @@ button.opt.other{grid-column:1/-1}
 .editrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .btn-s{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px "Barlow",sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer}
 .btn-s.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal[hidden],.planbar[hidden]{display:none}
+.modal-box{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-box h2{margin:0 0 6px}
+.modal-box p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.modal-box input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Barlow",system-ui,sans-serif;padding:10px 12px;margin-bottom:4px}
+.modal-box .hint{margin:4px 0 12px}
+.planbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:12px;font:500 14px "Barlow",system-ui,sans-serif}
+.planbar .btn-s{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .wp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
 .wpd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;opacity:.85}
 .wpd.today{opacity:1;font-weight:700}
@@ -305,53 +314,26 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
 
   <div id="view-comida" role="tabpanel" hidden>
     <section class="board">
-      <div class="week-label"><h1>Tu objetivo diario</h1><p>Déficit moderado para bajar grasa sin perder fuerza</p></div>
-      <div class="macros">
-        <div class="macro"><b>2.250</b><span>kcal</span></div>
-        <div class="macro"><b>160 g</b><span>proteína</span></div>
-        <div class="macro"><b>250 g</b><span>carbohidratos</span></div>
-        <div class="macro"><b>65 g</b><span>grasas</span></div>
-      </div>
+      <div class="week-label"><h1>Tu objetivo diario</h1><p id="objDesc"></p></div>
+      <div class="macros" id="macros"></div>
     </section>
 
     <div class="daypick">
       <div class="daypick-h"><b id="mDayTitle">Hoy</b><div class="mini-nav"><button id="mPrev" aria-label="Semana anterior">‹</button><span id="mWeek"></span><button id="mNext" aria-label="Semana siguiente">›</button></div></div>
       <div class="dstrip" id="dstrip"></div>
     </div>
-    <div class="meal"><div class="meal-h"><h3>Desayuno</h3><span>7 a 8 h</span></div>
-      <div class="opts"><button class="opt" data-meal="desayuno" data-opt="A"><em>Opción A</em>60 g de avena con 250 ml de leche y una banana</button><button class="opt" data-meal="desayuno" data-opt="B"><em>Opción B</em>3 huevos revueltos con 2 tostadas</button></div><div class="yest" data-yest="desayuno"></div></div>
-    <div class="meal"><div class="meal-h"><h3>Almuerzo</h3><span>12:30, antes de entrenar</span></div>
-      <div class="opts"><button class="opt" data-meal="almuerzo" data-opt="A"><em>Opción A</em>180 g de pollo con 200 g de arroz cocido y verduras</button><button class="opt" data-meal="almuerzo" data-opt="B"><em>Opción B</em>Carne picada con fideos y salsa de tomate</button></div><div class="yest" data-yest="almuerzo"></div></div>
-    <div class="meal"><div class="meal-h"><h3>Merienda</h3><span>17:30, después de entrenar</span></div>
-      <div class="opts"><button class="opt" data-meal="merienda" data-opt="A"><em>Opción A</em>200 g de yogur con avena o fruta</button><button class="opt" data-meal="merienda" data-opt="B"><em>Opción B</em>Sándwich de atún o de huevo</button></div><div class="yest" data-yest="merienda"></div></div>
-    <div class="meal"><div class="meal-h"><h3>Cena</h3><span>21 h</span></div>
-      <div class="opts"><button class="opt" data-meal="cena" data-opt="A"><em>Opción A</em>150 g de pollo, carne o huevos con papa o boniato y ensalada</button><button class="opt" data-meal="cena" data-opt="B"><em>Opción B</em>Tortilla de 3 o 4 huevos con verduras y una porción de arroz</button></div><div class="yest" data-yest="cena"></div></div>
+    <div id="mealsBox"></div>
+    <div id="ajustesBox"></div>
 
-    <div class="meal monday"><div class="meal-h"><h3>Los lunes, día de fútbol</h3><span>unas 300 kcal más</span></div>
-      <ul class="plain" style="margin-top:8px">
-        <li>Colación a las 18:30 o 19 h: banana con yogur, o sándwich de queso o jamón.</li>
-        <li>Cena después del partido: proteína normal y una porción más grande de arroz, fideos o papa.</li>
-        <li>Tomá agua durante todo el día y cortá el mate después de las 16 h.</li>
-      </ul></div>
-
-    <section class="card">
+    <section class="card" id="cocinaCard">
       <h2>Cocina del domingo</h2>
-      <ul class="plain">
-        <li>Pollo al horno para 3 o 4 días</li>
-        <li>Una olla grande de arroz</li>
-        <li>10 huevos duros</li>
-        <li>Una bandeja de verduras asadas</li>
-      </ul>
-      <p class="hint">A mitad de semana repetís una tanda chica.</p>
+      <ul class="plain" id="cocinaList"></ul>
+      <p class="hint" id="cocinaNota"></p>
     </section>
 
-    <section class="card">
+    <section class="card" id="comprasCard">
       <h2>Lista de compras económica</h2>
-      <ul class="plain">
-        <li><b>Proteínas:</b> huevos, pata-muslo de pollo, carne picada especial, atún en lata, lentejas, leche, yogur y ricota.</li>
-        <li><b>Carbohidratos:</b> arroz, fideos, papa, avena, pan y banana.</li>
-        <li><b>Verduras:</b> las de estación, que son las más baratas.</li>
-      </ul>
+      <ul class="plain" id="comprasList"></ul>
     </section>
 
     <section class="card">
@@ -361,13 +343,8 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
       </div>
       <div class="sgrid" id="sgrid"></div>
       <div class="supp-count" id="sCount"></div>
-      <div class="supp-info">
-        <div class="si"><b>Creatina monohidrato</b>5 g por día, todos los días, también los de descanso. El horario da igual: lo importante es no saltearla.</div>
-        <div class="si"><b>Proteína en polvo</b>Solo si con la comida no llegás a los 160 g. Lo más práctico es un scoop en la merienda después de entrenar.</div>
-        <div class="si"><b>Omega 3</b>Con una de las comidas principales, en la cantidad que indica el envase.</div>
-        <div class="si"><b>Jugo verde</b>Suma verduras y vitaminas. Si lleva fruta, tené en cuenta que aporta calorías: mejor con más verdura que fruta.</div>
-      </div>
-      <p class="hint">Si empezás a tomar alguna medicación, comentale al médico qué suplementos usás.</p>
+      <div class="supp-info" id="suppInfo"></div>
+      <p class="hint" id="suppNota"></p>
     </section>
   </div>
 
@@ -418,32 +395,95 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
       <input type="file" id="bFile" accept=".json,application/json,text/plain" hidden>
       <p class="hint" id="bMsg"></p>
     </section>
+
+    <section class="card">
+      <h2>Tu plan</h2>
+      <p class="hint" style="margin-top:0" id="planInfo"></p>
+      <div class="editrow" style="justify-content:flex-start;margin-top:10px"><button class="btn-s" id="bCode">Cambiar código de alumno</button></div>
+    </section>
   </div>
 </main>
 
+<div class="modal" id="codeModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+    <h2 id="codeTitle">Código de alumno</h2>
+    <p>Escribí el código que te pasó tu entrenador. Con él se descarga tu plan.</p>
+    <input type="text" id="codeInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej.: ana" aria-label="Código de alumno">
+    <p class="hint" id="codeMsg" role="status"></p>
+    <div class="editrow"><button class="btn-s" id="codeLater">Ahora no</button><button class="btn-s pri" id="codeOk">Continuar</button></div>
+  </div>
+</div>
+<div class="planbar" id="planBar" role="status" hidden><span>Tu entrenador actualizó el plan.</span><button class="btn-s" id="planReload">Ver plan nuevo</button></div>
+
 <script>
 (function(){
-  const DAYS = [
-    {k:"lun", d:"Lun", sessions:[
-      {id:"pechoTri", title:"Pecho y tríceps", kind:"gym", meta:"15:30", ex:[["Press de banca","4 × 6–8"],["Press inclinado con mancuernas","3 × 8–10"],["Aperturas en máquina o polea","3 × 12–15"],["Fondos asistidos o press cerrado","3 × 8–10"],["Extensión de tríceps en polea","3 × 10–12"],["Extensión de tríceps sobre la cabeza","2 × 12"]]},
-      {id:"futbol", title:"Fútbol 5", kind:"sport", meta:"20:00", ex:[["Colación 18:30–19:00","banana + yogur"],["Cena post partido","+ carbohidratos"]]}
-    ]},
-    {k:"mar", d:"Mar", sessions:[], rest:"Libre."},
-    {k:"mie", d:"Mié", sessions:[
-      {id:"espaldaBi", title:"Espalda y bíceps", kind:"gym", meta:"15:30", ex:[["Dominadas asistidas o jalón al pecho","4 × 8–10"],["Remo con barra","4 × 8–10"],["Remo con mancuerna","3 × 10 por lado"],["Jalón agarre cerrado","3 × 10–12"],["Curl con barra","3 × 10"],["Curl martillo","2 × 12"]]}
-    ]},
-    {k:"jue", d:"Jue", sessions:[
-      {id:"padel", title:"Pádel", kind:"sport", meta:"16:00", ex:[["Hidratación","agua antes y después"]]}
-    ]},
-    {k:"vie", d:"Vie", sessions:[], rest:"Libre."},
-    {k:"sab", d:"Sáb", sessions:[
-      {id:"hombroPierna", title:"Hombros y piernas", kind:"gym", meta:"15:30", ex:[["Sentadilla","4 × 6–8"],["Peso muerto rumano","3 × 8–10"],["Prensa","3 × 10–12"],["Press militar con mancuernas","3 × 8–10"],["Elevaciones laterales","3 × 15"],["Face pull","3 × 15"],["Gemelos","3 × 15"]]}
-    ]},
-    {k:"dom", d:"Dom", sessions:[], rest:"Descanso. Ideal para cocinar la semana."}
-  ];
+  // ===== Plan de entrenamiento y alimentación =====
+  // Se lee de alumnos/<código>/plan.json en GitHub. Sin internet se usa la última copia descargada;
+  // si nunca se descargó, el plan incluido acá abajo.
+  const PLAN_INCLUIDO = {"formato":1,"alumno":{"codigo":"juan","nombre":"Juan"},"actualizado":"2026-12-16","entreno":{"dias":[{"dia":"lun","sesiones":[{"id":"pechoTri","titulo":"Pecho y tríceps","tipo":"gym","hora":"15:30","ejercicios":[{"id":"pressBanca","nombre":"Press de banca","series":"4 × 6–8","pesoSugerido":null},{"id":"pressInclinadoMancuernas","nombre":"Press inclinado con mancuernas","series":"3 × 8–10","pesoSugerido":null},{"id":"aperturas","nombre":"Aperturas en máquina o polea","series":"3 × 12–15","pesoSugerido":null},{"id":"fondosPressCerrado","nombre":"Fondos asistidos o press cerrado","series":"3 × 8–10","pesoSugerido":null},{"id":"extensionTricepsPolea","nombre":"Extensión de tríceps en polea","series":"3 × 10–12","pesoSugerido":null},{"id":"extensionTricepsCabeza","nombre":"Extensión de tríceps sobre la cabeza","series":"2 × 12","pesoSugerido":null}]},{"id":"futbol","titulo":"Fútbol 5","tipo":"deporte","hora":"20:00","notas":[{"texto":"Colación 18:30–19:00","detalle":"banana + yogur"},{"texto":"Cena post partido","detalle":"+ carbohidratos"}]}]},{"dia":"mar","sesiones":[],"textoLibre":"Libre."},{"dia":"mie","sesiones":[{"id":"espaldaBi","titulo":"Espalda y bíceps","tipo":"gym","hora":"15:30","ejercicios":[{"id":"dominadasJalon","nombre":"Dominadas asistidas o jalón al pecho","series":"4 × 8–10","pesoSugerido":null},{"id":"remoBarra","nombre":"Remo con barra","series":"4 × 8–10","pesoSugerido":null},{"id":"remoMancuerna","nombre":"Remo con mancuerna","series":"3 × 10 por lado","pesoSugerido":null},{"id":"jalonCerrado","nombre":"Jalón agarre cerrado","series":"3 × 10–12","pesoSugerido":null},{"id":"curlBarra","nombre":"Curl con barra","series":"3 × 10","pesoSugerido":null},{"id":"curlMartillo","nombre":"Curl martillo","series":"2 × 12","pesoSugerido":null}]}]},{"dia":"jue","sesiones":[{"id":"padel","titulo":"Pádel","tipo":"deporte","hora":"16:00","notas":[{"texto":"Hidratación","detalle":"agua antes y después"}]}]},{"dia":"vie","sesiones":[],"textoLibre":"Libre."},{"dia":"sab","sesiones":[{"id":"hombroPierna","titulo":"Hombros y piernas","tipo":"gym","hora":"15:30","ejercicios":[{"id":"sentadilla","nombre":"Sentadilla","series":"4 × 6–8","pesoSugerido":null},{"id":"pesoMuertoRumano","nombre":"Peso muerto rumano","series":"3 × 8–10","pesoSugerido":null},{"id":"prensa","nombre":"Prensa","series":"3 × 10–12","pesoSugerido":null},{"id":"pressMilitar","nombre":"Press militar con mancuernas","series":"3 × 8–10","pesoSugerido":null},{"id":"elevacionesLaterales","nombre":"Elevaciones laterales","series":"3 × 15","pesoSugerido":null},{"id":"facePull","nombre":"Face pull","series":"3 × 15","pesoSugerido":null},{"id":"gemelos","nombre":"Gemelos","series":"3 × 15","pesoSugerido":null}]}]},{"dia":"dom","sesiones":[],"textoLibre":"Descanso. Ideal para cocinar la semana."}],"gruposDiaLibre":["Pecho y tríceps","Espalda y bíceps","Hombros y piernas","Cuerpo completo","Cardio"],"retirados":[]},"alimentacion":{"objetivo":{"descripcion":"Déficit moderado para bajar grasa sin perder fuerza","kcal":2250,"proteina":160,"carbohidratos":250,"grasas":65},"comidas":[{"id":"desayuno","nombre":"Desayuno","horario":"7 a 8 h","opciones":{"A":"60 g de avena con 250 ml de leche y una banana","B":"3 huevos revueltos con 2 tostadas"}},{"id":"almuerzo","nombre":"Almuerzo","horario":"12:30, antes de entrenar","opciones":{"A":"180 g de pollo con 200 g de arroz cocido y verduras","B":"Carne picada con fideos y salsa de tomate"}},{"id":"merienda","nombre":"Merienda","horario":"17:30, después de entrenar","opciones":{"A":"200 g de yogur con avena o fruta","B":"Sándwich de atún o de huevo"}},{"id":"cena","nombre":"Cena","horario":"21 h","opciones":{"A":"150 g de pollo, carne o huevos con papa o boniato y ensalada","B":"Tortilla de 3 o 4 huevos con verduras y una porción de arroz"}}],"ajustesDeporte":[{"dia":"lun","titulo":"Los lunes, día de fútbol","detalle":"unas 300 kcal más","items":["Colación a las 18:30 o 19 h: banana con yogur, o sándwich de queso o jamón.","Cena después del partido: proteína normal y una porción más grande de arroz, fideos o papa.","Tomá agua durante todo el día y cortá el mate después de las 16 h."]}],"cocina":{"items":["Pollo al horno para 3 o 4 días","Una olla grande de arroz","10 huevos duros","Una bandeja de verduras asadas"],"nota":"A mitad de semana repetís una tanda chica."},"compras":[{"grupo":"Proteínas","texto":"huevos, pata-muslo de pollo, carne picada especial, atún en lata, lentejas, leche, yogur y ricota."},{"grupo":"Carbohidratos","texto":"arroz, fideos, papa, avena, pan y banana."},{"grupo":"Verduras","texto":"las de estación, que son las más baratas."}]},"suplementos":[{"id":"creatina","nombre":"Creatina","titulo":"Creatina monohidrato","detalle":"5 g por día, todos los días, también los de descanso. El horario da igual: lo importante es no saltearla."},{"id":"proteina","nombre":"Proteína","titulo":"Proteína en polvo","detalle":"Solo si con la comida no llegás a los 160 g. Lo más práctico es un scoop en la merienda después de entrenar."},{"id":"omega3","nombre":"Omega 3","titulo":"Omega 3","detalle":"Con una de las comidas principales, en la cantidad que indica el envase."},{"id":"jugoverde","nombre":"Jugo verde","titulo":"Jugo verde","detalle":"Suma verduras y vitaminas. Si lleva fruta, tené en cuenta que aporta calorías: mejor con más verdura que fruta."}],"notaSuplementos":"Si empezás a tomar alguna medicación, comentale al médico qué suplementos usás."};
+  const LS_CODE = "entreno-alumno", LS_PLAN = "entreno-plan";
+  const PLAN_BASE = "https://raw.githubusercontent.com/JuanFarsoni/Mi-Entreno/main/alumnos/";
+  function cleanCode(c){ return String(c||"").trim().toLowerCase().replace(/[^a-z0-9_-]/g,""); }
+  function getCode(){ try{ return localStorage.getItem(LS_CODE); }catch(e){ return null; } }
+  function planOk(p){
+    try{
+      if(!p || p.formato!==1 || !p.entreno || !Array.isArray(p.entreno.dias) || p.entreno.dias.length!==7) return false;
+      if(!p.alimentacion || !Array.isArray(p.alimentacion.comidas) || !Array.isArray(p.suplementos)) return false;
+      const seen = new Set();
+      for(const d of p.entreno.dias){
+        if(!d || !Array.isArray(d.sesiones)) return false;
+        for(const s of d.sesiones){
+          if(!s || typeof s.id!=="string" || !s.id || seen.has(s.id) || typeof s.titulo!=="string") return false;
+          seen.add(s.id);
+          if(s.tipo==="gym"){
+            if(!Array.isArray(s.ejercicios)) return false;
+            const ex = new Set();
+            for(const e of s.ejercicios){ if(!e || typeof e.id!=="string" || !e.id || ex.has(e.id) || typeof e.nombre!=="string") return false; ex.add(e.id); }
+          }
+        }
+      }
+      for(const c of p.alimentacion.comidas){ if(!c || typeof c.id!=="string" || !c.id) return false; }
+      for(const x of p.suplementos){ if(!x || typeof x.id!=="string" || !x.id) return false; }
+      return true;
+    }catch(e){ return false; }
+  }
+  let PLAN = PLAN_INCLUIDO, planFrom = "incluido", planDate = null;
+  (function(){
+    try{
+      const c = JSON.parse(localStorage.getItem(LS_PLAN)||"null"); const code = getCode();
+      if(code && c && c.codigo===code && planOk(c.plan)){ PLAN = c.plan; planFrom = "descargado"; planDate = c.descargado||null; }
+    }catch(e){}
+  })();
+  async function fetchPlan(code){
+    const ctl = typeof AbortController!=="undefined" ? new AbortController() : null;
+    const t = setTimeout(()=>{ if(ctl) ctl.abort(); }, 10000);
+    try{
+      const r = await fetch(PLAN_BASE+encodeURIComponent(code)+"/plan.json?t="+Date.now(), {cache:"no-store", signal: ctl ? ctl.signal : undefined});
+      if(r.status===404) return {error:"noexiste"};
+      if(!r.ok) return {error:"red"};
+      let p; try{ p = await r.json(); }catch(e){ return {error:"formato"}; }
+      return planOk(p) ? {plan:p} : {error:"formato"};
+    }catch(e){ return {error:"red"}; }
+    finally{ clearTimeout(t); }
+  }
+  function storePlan(code, p){ try{ localStorage.setItem(LS_PLAN, JSON.stringify({codigo:code, descargado:new Date().toISOString(), plan:p})); }catch(e){} }
+  const DK = ["lun","mar","mie","jue","vie","sab","dom"], DD = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+  function planToDays(p){
+    return p.entreno.dias.map((d,i)=>({k:DK[i], d:DD[i], rest:d.textoLibre||undefined, sessions:d.sesiones.map(s=>{
+      const gym = s.tipo==="gym"; const list = (gym ? s.ejercicios : s.notas) || [];
+      return {id:s.id, title:s.titulo, kind:gym?"gym":"sport", meta:s.hora||"",
+        ex:list.map(e=>gym ? [e.nombre, e.series||""] : [e.texto||"", e.detalle||""]),
+        exIds: gym ? list.map(e=>e.id) : [], exSug: gym ? list.map(e=>e.pesoSugerido) : []};
+    })}));
+  }
+  const DAYS = planToDays(PLAN);
   const IDS = DAYS.flatMap(d=>d.sessions.map(s=>s.id));
   const TOTAL = IDS.length;
-  const STREAK_MIN = TOTAL-2;
+  const STREAK_MIN = Math.max(1, TOTAL-2);
+  const GRUPOS = (Array.isArray(PLAN.entreno.gruposDiaLibre) && PLAN.entreno.gruposDiaLibre.length) ? PLAN.entreno.gruposDiaLibre : ["Pecho y tríceps","Espalda y bíceps","Hombros y piernas","Cuerpo completo","Cardio"];
+  // Ejercicios que el entrenador sacó del plan: se guardan para seguir mostrando su historial.
+  const RETIRADOS = {}; (PLAN.entreno.retirados||[]).forEach(r=>{ if(r && r.sesion && r.id) RETIRADOS[r.sesion+":"+r.id] = r; });
+  function exKey(s,ei){ return s.id+":"+s.exIds[ei]; }
   const MONTHS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 
   function mondayOf(date){ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()); const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd); return d; }
@@ -462,6 +502,33 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
   // Almacenamiento: primero copia local, luego la nube si está disponible
   const LS = "entreno-checklist-v1";
   try{ const raw=localStorage.getItem(LS); if(raw){ const p=JSON.parse(raw); if(p&&p.weeks) state=p; } }catch(e){}
+  // Migración: las claves de kilos pasan de "<sesión>-<n.º de ejercicio>" a "<sesión>:<id del ejercicio>".
+  // Usa el orden que tenían los ejercicios cuando se guardaron esos datos. Nunca borra un valor:
+  // si la clave nueva ya existe, deja la vieja como está.
+  const KG_ORDEN_ANTERIOR = {
+    pechoTri:["pressBanca","pressInclinadoMancuernas","aperturas","fondosPressCerrado","extensionTricepsPolea","extensionTricepsCabeza"],
+    espaldaBi:["dominadasJalon","remoBarra","remoMancuerna","jalonCerrado","curlBarra","curlMartillo"],
+    hombroPierna:["sentadilla","pesoMuertoRumano","prensa","pressMilitar","elevacionesLaterales","facePull","gemelos"]
+  };
+  function migrateKg(st){
+    let changed = false;
+    Object.values(st.weeks||{}).forEach(w=>{
+      if(!w || !w.kg || typeof w.kg!=="object") return;
+      Object.keys(w.kg).forEach(k=>{
+        const m = k.match(/^([A-Za-z0-9_]+)-(\d+)$/); if(!m) return;
+        const ids = KG_ORDEN_ANTERIOR[m[1]]; const exId = ids && ids[+m[2]]; if(!exId) return;
+        const nk = m[1]+":"+exId;
+        if(w.kg[nk]==null){ w.kg[nk] = w.kg[k]; delete w.kg[k]; changed = true; }
+      });
+    });
+    return changed;
+  }
+  (function(){
+    const before = JSON.stringify(state);
+    if(migrateKg(state)){
+      try{ if(!localStorage.getItem(LS+"-respaldo-migracion")) localStorage.setItem(LS+"-respaldo-migracion", before); localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+    }
+  })();
   let docRef = null, saveTimer = null;
   const saveEl = document.getElementById("saveState");
 
@@ -581,7 +648,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
           const gf = (w.gymFocus||{})[i];
           const q=document.createElement("p"); q.textContent="¿Qué entrenaste?"; q.style.margin="10px 0 6px"; box.appendChild(q);
           const fc=document.createElement("div"); fc.className="chips";
-          ["Pecho y tríceps","Espalda y bíceps","Hombros y piernas","Cuerpo completo","Cardio"].forEach(l=>{
+          GRUPOS.forEach(l=>{
             const on = gf===l;
             const c=document.createElement("button"); c.className="chip"+(on?" on":""); c.textContent=l;
             c.setAttribute("role","radio"); c.setAttribute("aria-checked", on?"true":"false");
@@ -621,13 +688,14 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
         r.append(cb,info,mv,mb);
         const ul = document.createElement("ul"); ul.className="ex";
         s.ex.forEach(([a,b],ei)=>{
-          const li=document.createElement("li"); const x=document.createElement("span"); x.textContent=a; const y=document.createElement("span"); y.textContent=b;
+          const sug = s.kind==="gym" ? s.exSug[ei] : null;
+          const li=document.createElement("li"); const x=document.createElement("span"); x.textContent=a; const y=document.createElement("span"); y.textContent = b + (typeof sug==="number" ? " · sug. "+nf.format(sug)+" kg" : "");
           if(s.kind==="gym" && !/plancha/i.test(a)){
             li.className="kgrow";
             const box=document.createElement("label"); box.className="kg";
             const inp=document.createElement("input"); inp.type="number"; inp.inputMode="decimal"; inp.step="0.5"; inp.min="0"; inp.placeholder="–";
             inp.setAttribute("aria-label","Kilos en "+a);
-            const kid=s.id+"-"+ei; const cur=w.kg && w.kg[kid]; if(cur!=null) inp.value=cur;
+            const kid=exKey(s,ei); const cur=w.kg && w.kg[kid]; if(cur!=null) inp.value=cur;
             inp.addEventListener("input",()=>{ const wk=week(k); if(!wk.kg) wk.kg={}; const v=parseFloat(String(inp.value).replace(",",".")); if(isNaN(v)) delete wk.kg[kid]; else wk.kg[kid]=v; save(); renderSummary(); });
             const u=document.createElement("span"); u.textContent="kg";
             box.append(inp,u); li.append(x,y,box);
@@ -681,7 +749,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     $("streak").textContent = streak;
   }
 
-  const SUPPS = [{id:"creatina",n:"Creatina"},{id:"proteina",n:"Proteína"},{id:"omega3",n:"Omega 3"},{id:"jugoverde",n:"Jugo verde"}];
+  const SUPPS = PLAN.suplementos.map(x=>({id:x.id, n:x.nombre||x.titulo||x.id}));
   const DL = ["L","M","M","J","V","S","D"];
   function renderSupp(){
     const k = key(viewMonday);
@@ -709,7 +777,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
     });
     $("sCount").textContent = c+" de "+(SUPPS.length*7)+" tomas esta semana";
   }
-  const MEALS = ["desayuno","almuerzo","merienda","cena"];
+  const MEALS = PLAN.alimentacion.comidas.map(c=>c.id);
   const DAYNAMES = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
   let mDay = (new Date().getDay()+6)%7, mWeekKey = key(thisMonday);
   function mealOf(date, meal){
@@ -758,6 +826,40 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
       else { el.textContent = "El día anterior elegiste la opción "+y+"."; el.classList.remove("warn"); }
     });
   }
+  // Textos de la pestaña Alimentación, desde el plan
+  function nodo(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  (function renderPlanStatic(){
+    const A = PLAN.alimentacion||{}, o = A.objetivo||{};
+    const nfi = new Intl.NumberFormat("es-AR");
+    $("objDesc").textContent = o.descripcion||"";
+    const mc = $("macros"); mc.innerHTML = "";
+    [[o.kcal,"","kcal"],[o.proteina," g","proteína"],[o.carbohidratos," g","carbohidratos"],[o.grasas," g","grasas"]].forEach(([v,u,l])=>{
+      if(v==null || v==="") return;
+      const d = nodo("div","macro"); d.append(nodo("b",null,(typeof v==="number"?nfi.format(v):v)+u), nodo("span",null,l)); mc.appendChild(d);
+    });
+    const mb = $("mealsBox"); mb.innerHTML = "";
+    (A.comidas||[]).forEach(c=>{
+      const d = nodo("div","meal"); const h = nodo("div","meal-h"); h.append(nodo("h3",null,c.nombre||c.id), nodo("span",null,c.horario||"")); d.appendChild(h);
+      const ops = nodo("div","opts");
+      Object.keys(c.opciones||{}).filter(k=>k!=="C").forEach(k=>{ const b=nodo("button","opt"); b.dataset.meal=c.id; b.dataset.opt=k; b.append(nodo("em",null,"Opción "+k), document.createTextNode(String(c.opciones[k]))); ops.appendChild(b); });
+      const y = nodo("div","yest"); y.dataset.yest = c.id;
+      d.append(ops, y); mb.appendChild(d);
+    });
+    const ab = $("ajustesBox"); ab.innerHTML = "";
+    (A.ajustesDeporte||[]).forEach(a=>{
+      const d = nodo("div","meal monday"); const h = nodo("div","meal-h"); h.append(nodo("h3",null,a.titulo||""), nodo("span",null,a.detalle||"")); d.appendChild(h);
+      const ul = nodo("ul","plain"); ul.style.marginTop = "8px"; (a.items||[]).forEach(t=>ul.appendChild(nodo("li",null,t))); d.appendChild(ul); ab.appendChild(d);
+    });
+    const co = A.cocina||{}; const cl = $("cocinaList"); cl.innerHTML = "";
+    (co.items||[]).forEach(t=>cl.appendChild(nodo("li",null,t))); $("cocinaNota").textContent = co.nota||""; $("cocinaCard").hidden = !(co.items||[]).length;
+    const cp = $("comprasList"); cp.innerHTML = "";
+    (A.compras||[]).forEach(g=>{ const li=nodo("li"); if(g.grupo) li.append(nodo("b",null,g.grupo+":"), document.createTextNode(" ")); li.append(document.createTextNode(g.texto||"")); cp.appendChild(li); });
+    $("comprasCard").hidden = !(A.compras||[]).length;
+    const si = $("suppInfo"); si.innerHTML = "";
+    PLAN.suplementos.forEach(x=>{ if(!x.detalle) return; const d=nodo("div","si"); d.append(nodo("b",null,x.titulo||x.nombre||x.id), document.createTextNode(x.detalle)); si.appendChild(d); });
+    $("suppNota").textContent = PLAN.notaSuplementos||"";
+  })();
+
   // Opciones de comida editables y "otra comida"
   const OPT_DEFAULT = {};
   const editingMeal = {};
@@ -801,18 +903,24 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
   }
   function volumeOf(mon){
     const w=state.weeks[key(mon)]; if(!w||!w.kg) return 0; let v=0;
-    DAYS.forEach(d=>d.sessions.forEach(s=>{ if(s.kind!=="gym") return; s.ex.forEach(([a,b],ei)=>{ const kg=w.kg[s.id+"-"+ei]; const sc=scheme(b); if(kg&&sc) v+=kg*sc.sets*sc.reps; }); }));
+    const seen=new Set();
+    DAYS.forEach(d=>d.sessions.forEach(s=>{ if(s.kind!=="gym") return; s.ex.forEach(([a,b],ei)=>{ const kid=exKey(s,ei); seen.add(kid); const kg=w.kg[kid]; const sc=scheme(b); if(kg&&sc) v+=kg*sc.sets*sc.reps; }); }));
+    Object.keys(w.kg).forEach(kid=>{ const r=RETIRADOS[kid]; if(!r || seen.has(kid)) return; const kg=w.kg[kid]; const sc=scheme(r.series); if(kg&&sc) v+=kg*sc.sets*sc.reps; });
     return v;
   }
   function renderSummary(){
     const el=$("summary"); el.innerHTML="";
     const k=key(viewMonday); const w=state.weeks[k]||{}; const kg=w.kg||{};
     let logged=0, ups=0, downs=0;
-    DAYS.forEach(d=>d.sessions.forEach(s=>{
-      if(s.kind!=="gym") return;
+    // Ejercicios del plan actual, y después los que el entrenador sacó pero tienen kilos esta semana
+    const known=new Set(); DAYS.forEach(d=>d.sessions.forEach(s=>{ if(s.kind==="gym") s.exIds.forEach((x,ei)=>known.add(exKey(s,ei))); }));
+    const groups=DAYS.flatMap(d=>d.sessions.filter(s=>s.kind==="gym").map(s=>({title:s.title, items:s.ex.map(([a],ei)=>[a, exKey(s,ei)])})));
+    const old=Object.keys(kg).filter(kid=>!known.has(kid) && RETIRADOS[kid]).map(kid=>[RETIRADOS[kid].nombre||kid, kid]);
+    if(old.length) groups.push({title:"Ejercicios anteriores", items:old});
+    groups.forEach(s=>{
       const rows=[];
-      s.ex.forEach(([a,b],ei)=>{
-        const kid=s.id+"-"+ei; const now=kg[kid]; if(now==null) return;
+      s.items.forEach(([a,kid])=>{
+        const now=kg[kid]; if(now==null) return;
         logged++;
         const prev=lastKg(viewMonday,kid);
         rows.push([a,now,prev]);
@@ -835,7 +943,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
         r.append(c1,c2,c3,c4); g.appendChild(r);
       });
       el.appendChild(g);
-    }));
+    });
     const vol=volumeOf(viewMonday), pvol=volumeOf(addDays(viewMonday,-7));
     if(!logged){
       const p=document.createElement("p"); p.className="sum-empty";
@@ -1035,7 +1143,7 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
   $("next").addEventListener("click",()=>{ viewMonday=addDays(viewMonday,7); render(); });
   $("toToday").addEventListener("click",()=>{ viewMonday=new Date(BASE); render(); });
 
-  function exportPayload(){ return JSON.stringify({app:"mi-semana-entreno",version:1,exportado:new Date().toISOString(),inicio:key(START),datos:{weeks:state.weeks,medidas:state.medidas||[],mealOpts:state.mealOpts||{}}}); }
+  function exportPayload(){ return JSON.stringify({app:"mi-semana-entreno",version:1,exportado:new Date().toISOString(),inicio:key(START),alumno:getCode()||"",datos:{weeks:state.weeks,medidas:state.medidas||[],mealOpts:state.mealOpts||{}}}); }
   function fname(){ return "entreno-"+key(new Date())+".json"; }
   $("bExport").addEventListener("click", async ()=>{
     const txt=exportPayload(), name=fname(), msg=$("bMsg");
@@ -1068,14 +1176,57 @@ button.opt.sel::after{content:"";position:absolute;top:8px;right:8px;width:16px;
         if(!d.weeks || typeof d.weeks!=="object") throw 0;
         if(!confirm("Esto reemplaza los datos de este celular por los del archivo. \u00bfContinuar?")){ e.target.value=""; return; }
         state={weeks:d.weeks, medidas:Array.isArray(d.medidas)?d.medidas:[], mealOpts:(d.mealOpts&&typeof d.mealOpts==="object")?d.mealOpts:{}};
-        save(); render(); msg.textContent="Datos importados.";
+        migrateKg(state); save(); render(); msg.textContent="Datos importados.";
       }catch(_){ msg.textContent="El archivo no tiene el formato de esta app."; }
       e.target.value="";
     };
     r.readAsText(f);
   });
 
+  // ===== Código de alumno =====
+  function showPlanInfo(){
+    const c = getCode();
+    let t = c ? "Código de alumno: "+c+". " : "Sin código de alumno: se usa el plan incluido en la app. ";
+    if(planFrom==="descargado" && planDate){ const d=new Date(planDate); t += "Plan descargado el "+fmt(d)+" "+d.getFullYear()+"."; }
+    else if(c) t += "Todavía no se pudo descargar tu plan: mientras tanto se usa el incluido en la app.";
+    $("planInfo").textContent = t;
+  }
+  function openCode(){
+    $("codeInput").value = getCode()||""; $("codeMsg").textContent = "";
+    $("codeLater").textContent = getCode()===null ? "Ahora no" : "Cancelar";
+    $("codeModal").hidden = false; setTimeout(()=>$("codeInput").focus(), 50);
+  }
+  function closeCode(){ $("codeModal").hidden = true; showPlanInfo(); }
+  async function submitCode(){
+    const c = cleanCode($("codeInput").value), msg = $("codeMsg");
+    if(!c){ msg.textContent = "Escribí tu código."; return; }
+    msg.textContent = "Buscando tu plan…"; $("codeOk").disabled = true;
+    const r = await fetchPlan(c);
+    $("codeOk").disabled = false;
+    if(r.plan){ try{ localStorage.setItem(LS_CODE, c); }catch(e){} storePlan(c, r.plan); location.reload(); return; }
+    if(r.error==="noexiste"){ msg.textContent = "No encontré un plan con el código “"+c+"”. Revisá que esté bien escrito."; return; }
+    if(r.error==="formato"){ msg.textContent = "El plan de ese código tiene un error. Avisale a tu entrenador."; return; }
+    try{ localStorage.setItem(LS_CODE, c); }catch(e){}
+    msg.textContent = "No hay conexión. Guardé el código: tu plan se descarga cuando tengas internet.";
+    setTimeout(closeCode, 2500);
+  }
+  async function checkPlanUpdate(){
+    const c = getCode(); if(!c) return;
+    const r = await fetchPlan(c); if(!r.plan) return;
+    const changed = JSON.stringify(r.plan)!==JSON.stringify(PLAN);
+    storePlan(c, r.plan);
+    if(changed) $("planBar").hidden = false;
+    else { planFrom = "descargado"; planDate = new Date().toISOString(); showPlanInfo(); }
+  }
+  $("bCode").addEventListener("click", openCode);
+  $("codeOk").addEventListener("click", submitCode);
+  $("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") submitCode(); });
+  $("codeLater").addEventListener("click", ()=>{ if(getCode()===null){ try{ localStorage.setItem(LS_CODE, ""); }catch(e){} } closeCode(); });
+  $("planReload").addEventListener("click", ()=>location.reload());
+
   render();
+  showPlanInfo();
+  if(getCode()===null) openCode(); else checkPlanUpdate();
 })();
 </script>
 </body>

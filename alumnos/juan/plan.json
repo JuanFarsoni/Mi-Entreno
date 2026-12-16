@@ -1,0 +1,94 @@
+{
+  "formato": 1,
+  "alumno": { "codigo": "juan", "nombre": "Juan" },
+  "actualizado": "2026-12-16",
+  "entreno": {
+    "dias": [
+      { "dia": "lun", "sesiones": [
+        { "id": "pechoTri", "titulo": "Pecho y tríceps", "tipo": "gym", "hora": "15:30", "ejercicios": [
+          { "id": "pressBanca", "nombre": "Press de banca", "series": "4 × 6–8", "pesoSugerido": null },
+          { "id": "pressInclinadoMancuernas", "nombre": "Press inclinado con mancuernas", "series": "3 × 8–10", "pesoSugerido": null },
+          { "id": "aperturas", "nombre": "Aperturas en máquina o polea", "series": "3 × 12–15", "pesoSugerido": null },
+          { "id": "fondosPressCerrado", "nombre": "Fondos asistidos o press cerrado", "series": "3 × 8–10", "pesoSugerido": null },
+          { "id": "extensionTricepsPolea", "nombre": "Extensión de tríceps en polea", "series": "3 × 10–12", "pesoSugerido": null },
+          { "id": "extensionTricepsCabeza", "nombre": "Extensión de tríceps sobre la cabeza", "series": "2 × 12", "pesoSugerido": null }
+        ] },
+        { "id": "futbol", "titulo": "Fútbol 5", "tipo": "deporte", "hora": "20:00", "notas": [
+          { "texto": "Colación 18:30–19:00", "detalle": "banana + yogur" },
+          { "texto": "Cena post partido", "detalle": "+ carbohidratos" }
+        ] }
+      ] },
+      { "dia": "mar", "sesiones": [], "textoLibre": "Libre." },
+      { "dia": "mie", "sesiones": [
+        { "id": "espaldaBi", "titulo": "Espalda y bíceps", "tipo": "gym", "hora": "15:30", "ejercicios": [
+          { "id": "dominadasJalon", "nombre": "Dominadas asistidas o jalón al pecho", "series": "4 × 8–10", "pesoSugerido": null },
+          { "id": "remoBarra", "nombre": "Remo con barra", "series": "4 × 8–10", "pesoSugerido": null },
+          { "id": "remoMancuerna", "nombre": "Remo con mancuerna", "series": "3 × 10 por lado", "pesoSugerido": null },
+          { "id": "jalonCerrado", "nombre": "Jalón agarre cerrado", "series": "3 × 10–12", "pesoSugerido": null },
+          { "id": "curlBarra", "nombre": "Curl con barra", "series": "3 × 10", "pesoSugerido": null },
+          { "id": "curlMartillo", "nombre": "Curl martillo", "series": "2 × 12", "pesoSugerido": null }
+        ] }
+      ] },
+      { "dia": "jue", "sesiones": [
+        { "id": "padel", "titulo": "Pádel", "tipo": "deporte", "hora": "16:00", "notas": [
+          { "texto": "Hidratación", "detalle": "agua antes y después" }
+        ] }
+      ] },
+      { "dia": "vie", "sesiones": [], "textoLibre": "Libre." },
+      { "dia": "sab", "sesiones": [
+        { "id": "hombroPierna", "titulo": "Hombros y piernas", "tipo": "gym", "hora": "15:30", "ejercicios": [
+          { "id": "sentadilla", "nombre": "Sentadilla", "series": "4 × 6–8", "pesoSugerido": null },
+          { "id": "pesoMuertoRumano", "nombre": "Peso muerto rumano", "series": "3 × 8–10", "pesoSugerido": null },
+          { "id": "prensa", "nombre": "Prensa", "series": "3 × 10–12", "pesoSugerido": null },
+          { "id": "pressMilitar", "nombre": "Press militar con mancuernas", "series": "3 × 8–10", "pesoSugerido": null },
+          { "id": "elevacionesLaterales", "nombre": "Elevaciones laterales", "series": "3 × 15", "pesoSugerido": null },
+          { "id": "facePull", "nombre": "Face pull", "series": "3 × 15", "pesoSugerido": null },
+          { "id": "gemelos", "nombre": "Gemelos", "series": "3 × 15", "pesoSugerido": null }
+        ] }
+      ] },
+      { "dia": "dom", "sesiones": [], "textoLibre": "Descanso. Ideal para cocinar la semana." }
+    ],
+    "gruposDiaLibre": ["Pecho y tríceps", "Espalda y bíceps", "Hombros y piernas", "Cuerpo completo", "Cardio"],
+    "retirados": []
+  },
+  "alimentacion": {
+    "objetivo": { "descripcion": "Déficit moderado para bajar grasa sin perder fuerza", "kcal": 2250, "proteina": 160, "carbohidratos": 250, "grasas": 65 },
+    "comidas": [
+      { "id": "desayuno", "nombre": "Desayuno", "horario": "7 a 8 h", "opciones": {
+        "A": "60 g de avena con 250 ml de leche y una banana",
+        "B": "3 huevos revueltos con 2 tostadas" } },
+      { "id": "almuerzo", "nombre": "Almuerzo", "horario": "12:30, antes de entrenar", "opciones": {
+        "A": "180 g de pollo con 200 g de arroz cocido y verduras",
+        "B": "Carne picada con fideos y salsa de tomate" } },
+      { "id": "merienda", "nombre": "Merienda", "horario": "17:30, después de entrenar", "opciones": {
+        "A": "200 g de yogur con avena o fruta",
+        "B": "Sándwich de atún o de huevo" } },
+      { "id": "cena", "nombre": "Cena", "horario": "21 h", "opciones": {
+        "A": "150 g de pollo, carne o huevos con papa o boniato y ensalada",
+        "B": "Tortilla de 3 o 4 huevos con verduras y una porción de arroz" } }
+    ],
+    "ajustesDeporte": [
+      { "dia": "lun", "titulo": "Los lunes, día de fútbol", "detalle": "unas 300 kcal más", "items": [
+        "Colación a las 18:30 o 19 h: banana con yogur, o sándwich de queso o jamón.",
+        "Cena después del partido: proteína normal y una porción más grande de arroz, fideos o papa.",
+        "Tomá agua durante todo el día y cortá el mate después de las 16 h."
+      ] }
+    ],
+    "cocina": {
+      "items": ["Pollo al horno para 3 o 4 días", "Una olla grande de arroz", "10 huevos duros", "Una bandeja de verduras asadas"],
+      "nota": "A mitad de semana repetís una tanda chica."
+    },
+    "compras": [
+      { "grupo": "Proteínas", "texto": "huevos, pata-muslo de pollo, carne picada especial, atún en lata, lentejas, leche, yogur y ricota." },
+      { "grupo": "Carbohidratos", "texto": "arroz, fideos, papa, avena, pan y banana." },
+      { "grupo": "Verduras", "texto": "las de estación, que son las más baratas." }
+    ]
+  },
+  "suplementos": [
+    { "id": "creatina", "nombre": "Creatina", "titulo": "Creatina monohidrato", "detalle": "5 g por día, todos los días, también los de descanso. El horario da igual: lo importante es no saltearla." },
+    { "id": "proteina", "nombre": "Proteína", "titulo": "Proteína en polvo", "detalle": "Solo si con la comida no llegás a los 160 g. Lo más práctico es un scoop en la merienda después de entrenar." },
+    { "id": "omega3", "nombre": "Omega 3", "titulo": "Omega 3", "detalle": "Con una de las comidas principales, en la cantidad que indica el envase." },
+    { "id": "jugoverde", "nombre": "Jugo verde", "titulo": "Jugo verde", "detalle": "Suma verduras y vitaminas. Si lleva fruta, tené en cuenta que aporta calorías: mejor con más verdura que fruta." }
+  ],
+  "notaSuplementos": "Si empezás a tomar alguna medicación, comentale al médico qué suplementos usás."
+}
